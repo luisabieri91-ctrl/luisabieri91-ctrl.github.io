@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Assemble site
-        run: cat site.zip.part-* > site.zip && mkdir -p _site && unzip -q site.zip -d _site
+        run: cat site.zip.part-* > site.zip && mkdir -p _site && unzip -q site.zip -d _site && cp luisa-photo-only.html _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
