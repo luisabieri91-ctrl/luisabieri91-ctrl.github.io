@@ -90,6 +90,9 @@ section{padding:34px 0}
 .design-cta a.btn{background:var(--plum);color:#fff;text-decoration:none;border-radius:999px;padding:10px 22px;font-weight:700}
 .design-cta a.btn:hover{background:var(--deep)}
 .design-cta .note{font-size:.88rem;color:var(--plum2)}
+.dev-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.dev-code{background:var(--deep);color:#f3eef7;border-radius:10px;padding:14px 16px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86rem;line-height:1.65;overflow-x:auto;margin:0;white-space:pre}
+.dev-box .design-cta{margin-top:14px}
 .honesty{background:var(--band);border-left:6px solid var(--gold);border-radius:12px;padding:18px 22px}
 .honesty h3{margin-bottom:6px;font-size:1.05rem}
 .honesty p{margin:0}
@@ -215,6 +218,21 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
     </div>
   </section>
 
+  <section id="entwickler">
+    <h2 class="sec-title" data-i18n="devTitle">Für Entwickler: Code ansehen und lokal laufen lassen</h2>
+    <p class="sec-note" data-i18n="devNote">Der vollständige Quellcode liegt offen auf GitHub — CAP-Backend, alle drei Fronten, Seed-Daten und das BTP-Deployment-Packaging. Voraussetzung ist Node.js 22 LTS; danach läuft alles lokal auf Port 4004.</p>
+    <div class="dev-box">
+      <pre class="dev-code">git clone https://github.com/luisabieri91-ctrl/btp-scan-to-po-app.git
+cd btp-scan-to-po-app &amp;&amp; npm install
+npm run deploy:sqlite   # Seed-Daten inklusive
+npm start               # http://localhost:4004</pre>
+      <div class="design-cta">
+        <a class="btn" href="https://github.com/luisabieri91-ctrl/btp-scan-to-po-app" target="_blank" rel="noopener" data-i18n="devCta">Code auf GitHub ansehen →</a>
+        <span class="note" data-i18n="devHonest">Alle Daten im Repository sind fiktive Beispieldaten.</span>
+      </div>
+    </div>
+  </section>
+
   <section id="design">
     <h2 class="sec-title" data-i18n="designTitle">Produktionsdesign: So würde man es ausrollen</h2>
     <p class="sec-note" data-i18n="designNote">Die drei Fronten oben sind die Vergleichs- und Beweisebene: ein Prozess, drei Bauarten, ehrlich gegenübergestellt. Produktiv würde man nicht drei Apps für einen Prozess pflegen — man rollt in drei Phasen auf einem Launchpad aus, jede Phase für sich nützlich:</p>
@@ -276,6 +294,9 @@ techFront:"Frontends (SAPUI5 1.120)",tf1:"Fiori Elements: List Report + Object P
 tf2:"Freestyle UI5: Visual Filter, Grid-Editing, Foto-Erfassung, E-Mail-Rückfrage mit PDF-Dossier",
 tf3:"Analytical List Page: vier Sichten (Filiale, Status, Lieferant, Quelle), nur Annotationen",
 tf4:"BAPI_PO_CREATE1 als formtreue Simulation: POHEADER/POITEM-Strukturen, BAPIRET2-RETURN",
+devTitle:"Für Entwickler: Code ansehen und lokal laufen lassen",
+devNote:"Der vollständige Quellcode liegt offen auf GitHub — CAP-Backend, alle drei Fronten, Seed-Daten und das BTP-Deployment-Packaging. Voraussetzung ist Node.js 22 LTS; danach läuft alles lokal auf Port 4004.",
+devCta:"Code auf GitHub ansehen →",devHonest:"Alle Daten im Repository sind fiktive Beispieldaten.",
 designTitle:"Produktionsdesign: So würde man es ausrollen",
 designNote:"Die drei Fronten oben sind die Vergleichs- und Beweisebene: ein Prozess, drei Bauarten, ehrlich gegenübergestellt. Produktiv würde man nicht drei Apps für einen Prozess pflegen — man rollt in drei Phasen auf einem Launchpad aus, jede Phase für sich nützlich:",
 ph1k:"Phase 1 · Zuerst",ph1t:"Fiori Elements + My Inbox",
@@ -307,6 +328,9 @@ techFront:"Frontends (SAPUI5 1.120)",tf1:"Fiori Elements: List Report + Object P
 tf2:"Freestyle UI5: Visual Filter, grid editing, photo intake, e-mail inquiry with PDF dossier",
 tf3:"Analytical List Page: four views (plant, status, supplier, source), annotations only",
 tf4:"BAPI_PO_CREATE1 as a faithful simulation: POHEADER/POITEM structures, BAPIRET2 RETURN",
+devTitle:"For developers: browse the code, run it locally",
+devNote:"The full source code is open on GitHub — CAP backend, all three fronts, seed data and the BTP deployment packaging. You need Node.js 22 LTS; after that everything runs locally on port 4004.",
+devCta:"View the code on GitHub →",devHonest:"All data in the repository is fictitious sample data.",
 designTitle:"Production design: how you would roll this out",
 designNote:"The three fronts above are the comparison and evidence layer: one process, three build styles, honestly side by side. In production you would not maintain three apps for one process — you would roll out in three phases on one launchpad, each phase useful on its own:",
 ph1k:"Phase 1 · First",ph1t:"Fiori Elements + My Inbox",
@@ -338,6 +362,9 @@ techFront:"前端（SAPUI5 1.120）",tf1:"Fiori Elements：List Report + Object 
 tf2:"Freestyle UI5：Visual Filter、表格编辑、拍照录入、带 PDF 附件的问询邮件",
 tf3:"Analytical List Page：四种视图（门店、状态、供应商、来源），纯注解",
 tf4:"BAPI_PO_CREATE1 按真实结构模拟：POHEADER/POITEM 结构、BAPIRET2 RETURN 表",
+devTitle:"开发者：看代码、在本地跑起来",
+devNote:"完整源码公开在 GitHub 上——CAP 后端、三个前端、种子数据和 BTP 部署打包都在里面。需要 Node.js 22 LTS，之后全部在本地 4004 端口运行。",
+devCta:"在 GitHub 上看代码 →",devHonest:"仓库中的所有数据均为虚构示例数据。",
 designTitle:"生产形态设计：真正上线会怎么做",
 designNote:"上面的三个门面是对比与证据层：一个流程、三种做法，诚实地同台比较。真正的生产环境不会为一个流程维护三套应用——而是在一个 Launchpad 上分三期上线，每一期都独立有用：",
 ph1k:"一期 · 先行",ph1t:"Fiori Elements + My Inbox",
