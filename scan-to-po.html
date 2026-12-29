@@ -80,6 +80,16 @@ section{padding:34px 0}
 .tech-box h3{font-size:1.05rem;margin-bottom:8px}
 .tech-box ul{margin:0;padding-left:18px}
 .tech-box li{margin:3px 0}
+.phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.phase-grid{grid-template-columns:1fr}}
+.phase-card{background:#fff;border:1px solid var(--line);border-top:6px solid var(--gold);border-radius:14px;padding:18px 20px}
+.phase-card .phase{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--plum2)}
+.phase-card h3{font-size:1.08rem;margin:6px 0 8px}
+.phase-card p{margin:0;font-size:.95rem}
+.design-cta{margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.design-cta a.btn{background:var(--plum);color:#fff;text-decoration:none;border-radius:999px;padding:10px 22px;font-weight:700}
+.design-cta a.btn:hover{background:var(--deep)}
+.design-cta .note{font-size:.88rem;color:var(--plum2)}
 .honesty{background:var(--band);border-left:6px solid var(--gold);border-radius:12px;padding:18px 22px}
 .honesty h3{margin-bottom:6px;font-size:1.05rem}
 .honesty p{margin:0}
@@ -205,6 +215,32 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
     </div>
   </section>
 
+  <section id="design">
+    <h2 class="sec-title" data-i18n="designTitle">Produktionsdesign: So würde man es ausrollen</h2>
+    <p class="sec-note" data-i18n="designNote">Die drei Fronten oben sind die Vergleichs- und Beweisebene: ein Prozess, drei Bauarten, ehrlich gegenübergestellt. Produktiv würde man nicht drei Apps für einen Prozess pflegen — man rollt in drei Phasen auf einem Launchpad aus, jede Phase für sich nützlich:</p>
+    <div class="phase-grid">
+      <div class="phase-card">
+        <div class="phase" data-i18n="ph1k">Phase 1 · Zuerst</div>
+        <h3 data-i18n="ph1t">Fiori Elements + My Inbox</h3>
+        <p data-i18n="ph1">Die transaktionale Kern-App für die Verwaltung — und die Freigabe wandert in die My Inbox: Vorgesetzte genehmigen im Posteingang, ohne die App zu öffnen. Ein Service, ein Berechtigungsmodell, der grösste Teil des Nutzens.</p>
+      </div>
+      <div class="phase-card">
+        <div class="phase" data-i18n="ph2k">Phase 2 · Danach</div>
+        <h3 data-i18n="ph2t">Erfassung als Kanal</h3>
+        <p data-i18n="ph2">Angebote kommen über ein überwachtes Postfach: Jede Datei passiert zuerst den Malware-Scanning-Service, erst dann liest DOX sie aus. Die Foto-Erfassung bleibt — als kleine Kachel, nicht als eigene App.</p>
+      </div>
+      <div class="phase-card">
+        <div class="phase" data-i18n="ph3k">Phase 3 · Zuletzt</div>
+        <h3 data-i18n="ph3t">Analytik, wenn das Volumen es trägt</h3>
+        <p data-i18n="ph3">Die Auswertung für das Management kommt zuletzt — ALP oder SAC-Story, strikt read-only. Erst wenn Tausende Anträge laufen, lohnt sich eine eigene Analyse-Front.</p>
+      </div>
+    </div>
+    <div class="design-cta">
+      <a class="btn" href="produktionsdesign.html" data-i18n="designCta">Interaktive Demo: Produktionsdesign durchspielen →</a>
+      <span class="note" data-i18n="designHonest">Design-Skizze als Simulation — alle Daten fiktiv.</span>
+    </div>
+  </section>
+
   <section id="ehrlichkeit">
     <div class="honesty">
       <h3 data-i18n="honTitle">Was dieser Prototyp ist — und was nicht</h3>
@@ -240,6 +276,15 @@ techFront:"Frontends (SAPUI5 1.120)",tf1:"Fiori Elements: List Report + Object P
 tf2:"Freestyle UI5: Visual Filter, Grid-Editing, Foto-Erfassung, E-Mail-Rückfrage mit PDF-Dossier",
 tf3:"Analytical List Page: vier Sichten (Filiale, Status, Lieferant, Quelle), nur Annotationen",
 tf4:"BAPI_PO_CREATE1 als formtreue Simulation: POHEADER/POITEM-Strukturen, BAPIRET2-RETURN",
+designTitle:"Produktionsdesign: So würde man es ausrollen",
+designNote:"Die drei Fronten oben sind die Vergleichs- und Beweisebene: ein Prozess, drei Bauarten, ehrlich gegenübergestellt. Produktiv würde man nicht drei Apps für einen Prozess pflegen — man rollt in drei Phasen auf einem Launchpad aus, jede Phase für sich nützlich:",
+ph1k:"Phase 1 · Zuerst",ph1t:"Fiori Elements + My Inbox",
+ph1:"Die transaktionale Kern-App für die Verwaltung — und die Freigabe wandert in die My Inbox: Vorgesetzte genehmigen im Posteingang, ohne die App zu öffnen. Ein Service, ein Berechtigungsmodell, der grösste Teil des Nutzens.",
+ph2k:"Phase 2 · Danach",ph2t:"Erfassung als Kanal",
+ph2:"Angebote kommen über ein überwachtes Postfach: Jede Datei passiert zuerst den Malware-Scanning-Service, erst dann liest DOX sie aus. Die Foto-Erfassung bleibt — als kleine Kachel, nicht als eigene App.",
+ph3k:"Phase 3 · Zuletzt",ph3t:"Analytik, wenn das Volumen es trägt",
+ph3:"Die Auswertung für das Management kommt zuletzt — ALP oder SAC-Story, strikt read-only. Erst wenn Tausende Anträge laufen, lohnt sich eine eigene Analyse-Front.",
+designCta:"Interaktive Demo: Produktionsdesign durchspielen →",designHonest:"Design-Skizze als Simulation — alle Daten fiktiv.",
 honTitle:"Was dieser Prototyp ist — und was nicht",
 honText:"Scan-to-PO läuft lokal als vollständiger, klickbarer Prototyp mit echten Datenflüssen im CAP-Backend. Zwei Bausteine sind simuliert: die Dokumenten-Extraktion (Produktionsform: SAP Document Information Extraction, DOX) und die Bestellanlage (Produktionsform: BAPI_PO_CREATE1 bzw. S/4HANA-APIs). Alle Lieferanten, Filialen und Beträge sind fiktive Beispieldaten.",
 prev:"← Zurück",next:"Weiter →",stepWord:"Schritt"},
@@ -262,6 +307,15 @@ techFront:"Frontends (SAPUI5 1.120)",tf1:"Fiori Elements: List Report + Object P
 tf2:"Freestyle UI5: Visual Filter, grid editing, photo intake, e-mail inquiry with PDF dossier",
 tf3:"Analytical List Page: four views (plant, status, supplier, source), annotations only",
 tf4:"BAPI_PO_CREATE1 as a faithful simulation: POHEADER/POITEM structures, BAPIRET2 RETURN",
+designTitle:"Production design: how you would roll this out",
+designNote:"The three fronts above are the comparison and evidence layer: one process, three build styles, honestly side by side. In production you would not maintain three apps for one process — you would roll out in three phases on one launchpad, each phase useful on its own:",
+ph1k:"Phase 1 · First",ph1t:"Fiori Elements + My Inbox",
+ph1:"The transactional core app for administration — and approval moves into My Inbox: managers approve from their inbox, without opening the app. One service, one authorisation model, most of the value.",
+ph2k:"Phase 2 · Next",ph2t:"Intake as a channel",
+ph2:"Quotes arrive through a watched mailbox: every file passes the malware scanning service first, and only then does DOX read it. Photo capture stays — as a small tile, not an app of its own.",
+ph3k:"Phase 3 · Last",ph3t:"Analytics, once the volume carries it",
+ph3:"The management view comes last — ALP or an SAC story, strictly read-only. Only once thousands of requests are flowing does a dedicated analytics front pay off.",
+designCta:"Interactive demo: walk through the production design →",designHonest:"Design sketch as a simulation — all data is fictitious.",
 honTitle:"What this prototype is — and is not",
 honText:"Scan-to-PO runs locally as a complete, clickable prototype with real data flows in the CAP backend. Two building blocks are simulated: document extraction (production form: SAP Document Information Extraction, DOX) and order creation (production form: BAPI_PO_CREATE1 / S/4HANA APIs). All suppliers, plants and amounts are fictitious sample data.",
 prev:"← Back",next:"Next →",stepWord:"Step"},
@@ -284,6 +338,15 @@ techFront:"前端（SAPUI5 1.120）",tf1:"Fiori Elements：List Report + Object 
 tf2:"Freestyle UI5：Visual Filter、表格编辑、拍照录入、带 PDF 附件的问询邮件",
 tf3:"Analytical List Page：四种视图（门店、状态、供应商、来源），纯注解",
 tf4:"BAPI_PO_CREATE1 按真实结构模拟：POHEADER/POITEM 结构、BAPIRET2 RETURN 表",
+designTitle:"生产形态设计：真正上线会怎么做",
+designNote:"上面的三个门面是对比与证据层：一个流程、三种做法，诚实地同台比较。真正的生产环境不会为一个流程维护三套应用——而是在一个 Launchpad 上分三期上线，每一期都独立有用：",
+ph1k:"一期 · 先行",ph1t:"Fiori Elements + My Inbox",
+ph1:"给行政用的事务核心应用——而批准挪进 My Inbox：主管在收件箱里点同意，不用打开应用。一个服务、一套权限，拿到大部分价值。",
+ph2k:"二期 · 随后",ph2t:"录入做成通道",
+ph2:"报价通过一个被监控的共享邮箱进来：每个文件先过恶意软件扫描服务，扫过之后 DOX 才读取。拍照录入保留——做成一个小磁贴，而不是一整套应用。",
+ph3k:"三期 · 最后",ph3t:"分析，等量级撑得起再上",
+ph3:"管理层视图最后上——ALP 或 SAC 故事板，严格只读。只有当申请量到了几千单的规模，专门的分析门面才值得做。",
+designCta:"互动演示：把生产形态走一遍 →",designHonest:"设计草图式模拟——所有数据均为虚构。",
 honTitle:"这个原型是什么——不是什么",
 honText:"Scan-to-PO 是在本地运行的完整可点击原型，CAP 后端里是真实的数据流。有两个部件是模拟的：单据提取（生产形态：SAP Document Information Extraction，DOX）和订单创建（生产形态：BAPI_PO_CREATE1 / S/4HANA API）。所有供应商、门店和金额均为虚构示例数据。",
 prev:"← 上一步",next:"下一步 →",stepWord:"步骤"}
