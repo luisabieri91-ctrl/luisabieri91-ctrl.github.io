@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Scan-to-PO · Produktionsdesign</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --plum:#54455E; --plum-dark:#3D1745; --plum-mid:#6B5B73;
+        --band1:#E3D8EA; --band2:#D9CBE2; --gold:#D6B25E; --ivory:#FBF7EF;
+        --ink:#2b2430; --muted:#6f6577; --line:#ddd3e4;
+        --fiori-bg:#f7f7f7; --fiori-line:#d9d9d9; --sap:#0a6ed1; --sap-dark:#0854a0;
+        --ok:#107e3e; --ok-bg:#e9f5ec; --warn:#b26a00; --warn-bg:#fdf3e0;
+        --err:#bb0000; --err-bg:#fdeaea; --card:#ffffff;
+        --log-bg:#2e2135; --log-ink:#e9e2f0;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{ --ivory:#221a28; --ink:#efeaf4; --muted:#b6aac2; --line:#4a3d55; --card:#2c2233; }
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{ margin:0; background:var(--ivory); color:var(--ink);
+        font-family:"Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size:15px; line-height:1.5; }
+      .wrap{ max-width:1440px; margin:0 auto; padding:0 16px 32px; }
+
+      /* ---------- Top bar ---------- */
+      .topbar{ background:var(--plum-dark); color:#f5eff8; padding:14px 16px; }
+      .topbar-in{ max-width:1440px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+      .brand{ font-size:19px; font-weight:700; letter-spacing:.2px; }
+      .brand small{ display:block; font-size:12px; font-weight:400; color:#cdbfd8; }
+      .top-right{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+      .demo-badge{ background:var(--gold); color:#3a2c07; font-weight:700; font-size:12px;
+        padding:6px 10px; border-radius:999px; white-space:nowrap; }
+      .lang-switch{ display:flex; border:1px solid #7a6889; border-radius:999px; overflow:hidden; }
+      .lang-switch button{ background:transparent; color:#e9e2f0; border:0; padding:6px 14px; cursor:pointer; font-size:13px; min-height:36px; }
+      .lang-switch button.active{ background:var(--gold); color:#3a2c07; font-weight:700; }
+
+      /* ---------- Fundament strip ---------- */
+      .fundament{ background:linear-gradient(90deg, var(--band1), var(--band2)); border-radius:0 0 14px 14px;
+        padding:14px 16px; margin-bottom:16px; color:#33223d; }
+      .fundament h2{ margin:0 0 10px; font-size:15px; color:var(--plum-dark); }
+      .fund-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+      .fund-item{ background:rgba(255,255,255,.65); border:1px solid rgba(84,69,94,.25); border-radius:10px; padding:10px 12px; }
+      .fund-item b{ display:block; font-size:14px; color:var(--plum-dark); }
+      .fund-item span{ font-size:13px; color:#4c3a58; }
+
+      /* ---------- Roles ---------- */
+      .roles{ margin:6px 0 14px; }
+      .roles h2{ font-size:14px; margin:0 0 8px; color:var(--plum-dark); }
+      @media (prefers-color-scheme: dark){ .roles h2{ color:var(--gold); } }
+      .role-btns{ display:flex; flex-wrap:wrap; gap:8px; }
+      .role-btn{ flex:1 1 200px; text-align:left; border:2px solid var(--line); background:var(--card);
+        border-radius:12px; padding:10px 14px; cursor:pointer; color:var(--ink); min-height:52px; }
+      .role-btn b{ display:block; font-size:15px; }
+      .role-btn span{ font-size:12.5px; color:var(--muted); }
+      .role-btn.active{ border-color:var(--plum); background:var(--band1); }
+      @media (prefers-color-scheme: dark){ .role-btn.active{ background:#3a2c46; } }
+      .role-btn.active b{ color:var(--plum-dark); }
+      @media (prefers-color-scheme: dark){ .role-btn.active b{ color:#fff; } }
+
+      /* ---------- Progress ---------- */
+      .progress{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin:0 0 12px; }
+      .pstep{ border:1px solid var(--line); background:var(--card); border-radius:10px; padding:8px 8px 7px;
+        cursor:pointer; text-align:left; color:var(--ink); min-height:56px; position:relative; }
+      .pstep .num{ display:inline-flex; width:20px; height:20px; border-radius:50%; background:#e7e0ee;
+        color:var(--plum-dark); font-size:12px; font-weight:700; align-items:center; justify-content:center; margin-bottom:4px; }
+      .pstep .nm{ display:block; font-size:12px; font-weight:600; line-height:1.3; }
+      .pstep .ph{ display:block; font-size:10.5px; color:var(--muted); margin-top:2px; }
+      .pstep.active{ border-color:var(--plum); box-shadow:0 0 0 2px var(--band2); }
+      .pstep.active .num{ background:var(--plum); color:#fff; }
+      .pstep.done .num{ background:var(--gold); color:#3a2c07; }
+      .pstep.failed{ border-color:var(--err); }
+      .pstep.failed .num{ background:var(--err); color:#fff; }
+      .pstep:disabled{ cursor:default; opacity:.55; }
+
+      .statusline{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 14px; font-size:13.5px; }
+      .status-chip{ background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 12px; }
+      .status-chip b{ color:var(--plum-dark); }
+      @media (prefers-color-scheme: dark){ .status-chip b{ color:var(--gold); } }
+      .status-chip.st-err b{ color:var(--err); } .status-chip.st-ok b{ color:var(--ok); }
+
+      /* ---------- Main grid ---------- */
+      .grid{ display:grid; grid-template-columns:290px minmax(0,1fr) 330px; gap:14px; align-items:start; }
+      .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+      .card h2{ margin:0 0 4px; font-size:15px; color:var(--plum-dark); }
+      @media (prefers-color-scheme: dark){ .card h2{ color:#efe6f7; } }
+      .card .sub{ font-size:12.5px; color:var(--muted); margin:0 0 12px; }
+
+      /* Launchpad tiles */
+      .tile{ display:block; width:100%; text-align:left; border:1px solid var(--fiori-line); background:#fff;
+        border-radius:10px; padding:12px; margin-bottom:10px; cursor:pointer; color:#32363a; position:relative; min-height:64px; }
+      .tile:hover{ border-color:var(--sap); }
+      .tile .tt{ font-weight:700; font-size:14.5px; display:block; padding-right:30px; }
+      .tile .ts{ font-size:12px; color:#6a6d70; display:block; margin-top:2px; }
+      .tile .big{ font-size:22px; font-weight:700; color:var(--sap-dark); display:block; margin-top:6px; }
+      .tile .cnt{ font-size:12.5px; color:#6a6d70; }
+      .tile-badge{ position:absolute; top:10px; right:10px; background:#bb0000; color:#fff; font-size:11.5px;
+        font-weight:700; min-width:22px; height:22px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 6px; }
+      .tile.ro{ cursor:default; } .tile.ro:hover{ border-color:var(--fiori-line); }
+      .ro-tag{ display:inline-block; background:var(--band1); color:var(--plum-dark); font-size:11.5px; font-weight:700;
+        border-radius:999px; padding:3px 9px; margin-top:6px; }
+      .persona-note{ font-size:12.5px; color:var(--muted); border-top:1px dashed var(--line); padding-top:10px; margin-top:2px; }
+
+      /* Workspace (Fiori light) */
+      .workspace{ background:#fff; color:#32363a; border-color:var(--fiori-line); }
+      .ws-head{ border-bottom:2px solid var(--band2); padding-bottom:10px; margin-bottom:12px; }
+      .ws-head h2{ color:var(--plum-dark); font-size:17px; margin:0 0 4px; }
+      .ws-head p{ margin:0; font-size:13.5px; color:#5c4a68; }
+      .role-hint{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--warn-bg);
+        border:1px solid #e3c98f; color:#6b4e00; border-radius:8px; padding:8px 12px; font-size:13px; margin-bottom:12px; }
+      .ro-banner{ background:#eef3fb; border:1px solid #bcd3f2; color:#0b3d78; border-radius:8px;
+        padding:8px 12px; font-size:13px; margin-bottom:12px; }
+
+      .btn{ border:1px solid var(--sap); background:var(--sap); color:#fff; border-radius:8px;
+        padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer; min-height:40px; }
+      .btn:hover{ background:var(--sap-dark); }
+      .btn:disabled{ background:#c9d6e2; border-color:#c9d6e2; color:#5f7488; cursor:not-allowed; }
+      .btn.secondary{ background:#fff; color:var(--sap-dark); }
+      .btn.secondary:hover{ background:#eef5fc; }
+      .btn.plum{ background:var(--plum); border-color:var(--plum); }
+      .btn.plum:hover{ background:var(--plum-dark); }
+      .btn.danger{ background:var(--err); border-color:var(--err); }
+      .btn-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+
+      .mail{ border:1px solid var(--fiori-line); border-radius:10px; overflow:hidden; }
+      .mail-head{ background:var(--fiori-bg); padding:10px 12px; border-bottom:1px solid var(--fiori-line); font-size:13.5px; }
+      .mail-body{ padding:12px; font-size:14px; white-space:pre-line; }
+      .att{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; border:1px solid var(--fiori-line);
+        border-radius:8px; padding:10px 12px; margin-top:8px; background:#fff; }
+      .att .fname{ font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; font-weight:600; word-break:break-all; }
+      .att .fstat{ font-size:12.5px; margin-left:auto; }
+      .st-ok{ color:var(--ok); font-weight:700; } .st-err{ color:var(--err); font-weight:700; }
+      .st-warn{ color:var(--warn); font-weight:700; } .st-mut{ color:#6a6d70; }
+      .result-box{ border-radius:8px; padding:10px 12px; font-size:13.5px; margin-top:12px; }
+      .result-box.err{ background:var(--err-bg); border:1px solid #f0b8b8; color:#7a0000; }
+      .result-box.ok{ background:var(--ok-bg); border:1px solid #bfe3cc; color:#0a5228; }
+      .result-box.warn{ background:var(--warn-bg); border:1px solid #ecd3a0; color:#6b4e00; }
+      .result-box.info{ background:#eef3fb; border:1px solid #bcd3f2; color:#0b3d78; }
+
+      table.f{ width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px; }
+      table.f th, table.f td{ border:1px solid var(--fiori-line); padding:7px 9px; text-align:left; vertical-align:top; }
+      table.f th{ background:var(--fiori-bg); font-weight:700; }
+      td.num, th.num{ text-align:right !important; font-variant-numeric:tabular-nums; }
+
+      .conf-row{ margin:10px 0; }
+      .conf-row .lbl{ display:flex; justify-content:space-between; gap:8px; font-size:13.5px; flex-wrap:wrap; }
+      .conf-bar{ height:10px; background:#ececf0; border-radius:999px; overflow:hidden; margin-top:4px; }
+      .conf-fill{ height:100%; border-radius:999px; background:var(--ok); }
+      .conf-fill.low{ background:#e8a33d; } .conf-fill.mid{ background:#7fb069; }
+      .field-box{ border:1px solid var(--fiori-line); border-radius:10px; padding:10px 12px; margin-top:10px; }
+      .field-box.needs{ border-color:#e8a33d; background:#fffaf0; }
+      .field-box.done{ border-color:#bfe3cc; background:#f4fbf6; }
+      .snippet{ background:#2e2135; color:#f0e9f7; border-radius:8px; padding:10px 12px; font-size:13px;
+        font-family:ui-monospace, Menlo, Consolas, monospace; margin-top:8px; white-space:pre-line; }
+      .slider-row{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; background:var(--fiori-bg);
+        border:1px solid var(--fiori-line); border-radius:10px; padding:10px 12px; margin-top:12px; }
+      .slider-row input[type=range]{ flex:1 1 180px; accent-color:var(--plum); min-height:36px; }
+
+      .chk-row{ display:flex; gap:10px; align-items:flex-start; border-bottom:1px solid #eee; padding:7px 4px; font-size:13.5px; }
+      .chk-row .code{ font-family:ui-monospace, Menlo, monospace; font-weight:700; min-width:38px; }
+      .chk-row .res{ margin-left:auto; font-weight:700; white-space:nowrap; }
+      .ack-row{ display:flex; gap:10px; align-items:flex-start; background:var(--warn-bg); border:1px solid #ecd3a0;
+        border-radius:8px; padding:10px 12px; margin-top:10px; font-size:13.5px; }
+      .ack-row input{ width:20px; height:20px; margin-top:2px; flex:none; }
+      .ack-row label{ cursor:pointer; min-height:36px; display:block; }
+
+      .fe-head{ background:var(--fiori-bg); border:1px solid var(--fiori-line); border-radius:10px; padding:12px; }
+      .fe-head .obj{ font-size:16px; font-weight:700; }
+      .kv{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:10px; font-size:13.5px; }
+      .kv div b{ display:block; color:#6a6d70; font-size:11.5px; text-transform:uppercase; letter-spacing:.4px; }
+
+      .bars{ margin-top:10px; }
+      .bar-row{ display:grid; grid-template-columns:130px 1fr 92px; gap:10px; align-items:center; margin:8px 0; font-size:13px; }
+      .bar-track{ height:22px; background:#ececf0; border-radius:6px; overflow:hidden; }
+      .bar-fill{ height:100%; background:var(--sap); border-radius:6px; transition:width .8s ease; }
+      .bar-fill.hl{ background:var(--plum); }
+      .kpi-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:10px; }
+      .kpi{ border:1px solid var(--fiori-line); border-radius:10px; padding:12px; background:var(--fiori-bg); }
+      .kpi b{ display:block; font-size:20px; color:var(--plum-dark); }
+      .kpi span{ font-size:12px; color:#6a6d70; }
+      .kpi .delta{ color:var(--ok); font-weight:700; font-size:13px; }
+
+      /* Log */
+      .logpanel{ background:var(--log-bg); color:var(--log-ink); border-radius:14px; padding:14px; border:1px solid #4a3a58; }
+      .logpanel h2{ margin:0 0 4px; font-size:15px; color:#fff; }
+      .logpanel .sub{ font-size:12.5px; color:#bdaed0; margin:0 0 10px; }
+      #log{ max-height:560px; overflow:auto; font-size:12.8px; }
+      .log-e{ padding:7px 9px; border-radius:7px; margin-bottom:6px; background:rgba(255,255,255,.05); line-height:1.45; }
+      .log-e .lt{ color:#a893c4; font-family:ui-monospace, Menlo, monospace; font-size:11.5px; display:block; }
+      .log-e.ok{ border-left:3px solid #4caf7d; } .log-e.err{ border-left:3px solid #e5534b; background:rgba(229,83,75,.12); }
+      .log-e.warn{ border-left:3px solid var(--gold); } .log-e.info{ border-left:3px solid #7d6a99; }
+
+      /* Phases */
+      .phases{ margin-top:18px; }
+      .phases h2{ font-size:16px; color:var(--plum-dark); margin:0 0 10px; }
+      @media (prefers-color-scheme: dark){ .phases h2{ color:var(--gold); } }
+      .phase-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+      .phase-card{ background:var(--card); border:1px solid var(--line); border-top:4px solid var(--plum); border-radius:12px; padding:14px; }
+      .phase-card:nth-child(2){ border-top-color:var(--gold); }
+      .phase-card:nth-child(3){ border-top-color:var(--plum-mid); }
+      .phase-card h3{ margin:0 0 6px; font-size:14.5px; color:var(--plum-dark); }
+      @media (prefers-color-scheme: dark){ .phase-card h3{ color:#efe6f7; } }
+      .phase-card p{ margin:0; font-size:13.5px; color:var(--muted); }
+      .phase-steps{ margin-top:8px; font-size:12px; color:var(--plum); font-weight:600; }
+      @media (prefers-color-scheme: dark){ .phase-steps{ color:var(--gold); } }
+
+      footer{ margin-top:20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+      footer .honest{ font-size:12.5px; color:var(--muted); }
+
+      @media (max-width:1180px){
+        .grid{ grid-template-columns:250px minmax(0,1fr); }
+        .logpanel{ grid-column:1 / -1; } #log{ max-height:300px; }
+      }
+      @media (max-width:760px){
+        .grid{ grid-template-columns:1fr; }
+        .workspace{ order:-1; }
+        .fund-grid, .phase-grid{ grid-template-columns:1fr; }
+        .progress{ grid-template-columns:repeat(4,1fr); }
+        .bar-row{ grid-template-columns:96px 1fr 78px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="brand">Scan-to-PO · Produktionsdesign
+          <small id="brandSub"></small>
+        </div>
+        <div class="top-right">
+          <span class="demo-badge" id="demoBadge"></span>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button data-lang="de" class="active">DE</button>
+            <button data-lang="en">EN</button>
+            <button data-lang="zh">中文</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <section class="fundament">
+        <h2 id="fundT"></h2>
+        <div class="fund-grid">
+          <div class="fund-item"><b id="fund1t"></b><span id="fund1d"></span></div>
+          <div class="fund-item"><b id="fund2t"></b><span id="fund2d"></span></div>
+          <div class="fund-item"><b id="fund3t"></b><span id="fund3d"></span></div>
+        </div>
+      </section>
+
+      <section class="roles">
+        <h2 id="rolesT"></h2>
+        <div class="role-btns" id="roleBtns"></div>
+      </section>
+
+      <nav class="progress" id="progress" aria-label="Journey"></nav>
+      <div class="statusline" id="statusline"></div>
+
+      <main class="grid">
+        <aside class="card launchpad">
+          <h2 id="lpT"></h2>
+          <p class="sub" id="lpSub"></p>
+          <div id="tiles"></div>
+          <p class="persona-note" id="personaNote"></p>
+        </aside>
+
+        <section class="card workspace" id="workspace"></section>
+
+        <aside class="logpanel">
+          <h2 id="logT"></h2>
+          <p class="sub" id="logSub"></p>
+          <div id="log" aria-live="polite"></div>
+        </aside>
+      </main>
+
+      <section class="phases">
+        <h2 id="phasesT"></h2>
+        <div class="phase-grid">
+          <div class="phase-card"><h3 id="ph1t"></h3><p id="ph1d"></p><div class="phase-steps" id="ph1s"></div></div>
+          <div class="phase-card"><h3 id="ph2t"></h3><p id="ph2d"></p><div class="phase-steps" id="ph2s"></div></div>
+          <div class="phase-card"><h3 id="ph3t"></h3><p id="ph3d"></p><div class="phase-steps" id="ph3s"></div></div>
+        </div>
+      </section>
+
+      <footer>
+        <button class="btn plum" id="resetBtn"></button>
+        <span class="honest" id="honestLine"></span>
+      </footer>
+    </div>
+
+<script>
+"use strict";
+/* ================= I18N ================= */
+var I18N = {
+de: {
+  brandSub: "Wie das System in einem echten Unternehmen aussehen würde — ein Service, drei Rollen-Sichten",
+  badge: "Design-Logik-Demo · Simulation · Dummy-Daten",
+  fundT: "Fundament — einmal gebaut, von allen Rollen genutzt",
+  fund1t: "1 CAP-Backend-Service", fund1d: "ScanToPoService — eine Logik für alle Kanäle",
+  fund2t: "1 Datenbestand", fund2d: "17 Anträge · Gesamtvolumen CHF 19'075 · Filialen 1000–5000",
+  fund3t: "1 Berechtigungskonzept", fund3d: "Rollen & Funktionstrennung werden serverseitig geprüft",
+  rolesT: "Rolle wechseln — der Launchpad zeigt nur, was diese Rolle braucht:",
+  roleV: "Verwaltung", roleF: "Operative Front", roleM: "Management",
+  personaV: "Anna Erfasser", personaF: "Peter an der Front", personaM: "Laura Leitung",
+  lpT: "Launchpad", lpSub: "SAP Build Work Zone · rollenbasiert — gleiche Tür, anderer Raum",
+  logT: "Protokoll", logSub: "Jede Entscheidung wird mitgeschrieben",
+  phasesT: "Einführung in drei Phasen",
+  ph1t: "Phase 1 · Fiori Elements + My Inbox", ph1d: "Der produktive Kern ab Tag eins: Transaktionen in einer FE-App, die Freigabe läuft über die zentrale Inbox — Vorgesetzte öffnen die Fachanwendung gar nicht.",
+  ph2t: "Phase 2 · E-Mail-Automatisierung + Malware Scanning", ph2d: "Eingangskanal statt Tipparbeit: Shared Mailbox → Malware Scanning → DOX-Extraktion → 15 Retail-Checks. Kein Anhang wird ungeprüft verarbeitet.",
+  ph3t: "Phase 3 · Analyse für das Management", ph3d: "Eine ALP-Sicht auf denselben Datenbestand. Management schaut zu, greift aber nie ein — technisch nur Lesezugriff.",
+  ph1s: "Schritte 5 · 6 · 7", ph2s: "Schritte 1 · 2 · 3 · 4", ph3s: "Schritt 8",
+  phaseShort: "Phase",
+  steps: ["E-Mail-Eingang","Malware Scanning","DOX-Extraktion","Prüfung · 15 Checks","FE-Bearbeitung","My Inbox Freigabe","Bestellung anlegen","Analyse aktualisiert"],
+  stepPhase: [2,2,2,2,1,1,1,3],
+  reset: "Simulation zurücksetzen",
+  backCurrent: "Zum aktuellen Schritt",
+  honest: "Design-Logik-Demo · Simulation · Dummy-Daten — kein echtes System, keine echten Daten.",
+  statusOf: "Antrag ANG-2026-1247 · Status:",
+  stNone: "noch nicht erstellt", stEntwurf: "Entwurf", stAbgelehnt: "Abgelehnt – Angebot abgelaufen",
+  stPruefung: "In Prüfung", stGeprueft: "Geprüft", stFreigegeben: "Freigegeben", stPO: "Bestellung angelegt",
+  roleNeeded: "Vorgesehene Rolle für diesen Schritt:", switchRole: "Rolle wechseln",
+  roBanner: "Management hat nur Lesezugriff — in dieser Sicht sind keine Aktionen möglich. Wechseln Sie die Rolle, um weiterzuspielen.",
+  personaNoteV: "Anna erfasst und pflegt Anträge in der Fiori-Elements-App. Freigeben darf sie nichts — das ist Funktionstrennung.",
+  personaNoteF: "Peter arbeitet an der Front. Für ihn ist der Eingang ein Kanal (E-Mail / Foto), keine Anwendung, die er lernen muss.",
+  personaNoteM: "Laura sieht Kennzahlen und Verläufe — nur lesen. Eingreifen läuft immer über die Rollen, die dafür vorgesehen sind.",
+  tileFE: "Angebote bearbeiten", tileFEs: "Fiori Elements · List Report / Object Page", antraegeW: "Anträge",
+  tileInbox: "My Inbox", tileInboxS: "Zentrale Freigabe-Aufgaben", taskW: "offene Aufgabe",
+  tileMail: "E-Mail-Postfach", tileMailS: "Shared Mailbox · Eingangskanal", newMailW: "neue Nachricht",
+  tileFoto: "Foto-Upload", tileFotoS: "Freestyle · kleines Magnet für Belege",
+  tileScan: "Scan-Status", tileScanS: "Malware Scanning · Ergebnisse",
+  tileALP: "Analyse", tileALPS: "ALP · Analytical List Page",
+  tileKPI: "Gesamtvolumen", readOnly: "Nur Lesezugriff",
+  openView: "Ansicht öffnen",
+  p1t: "Schritt 1 · E-Mail-Eingang (Shared Mailbox)",
+  p1i: "Der Lieferant schickt sein Angebot an das gemeinsame Postfach. Kein Formular, kein Portal — die E-Mail ist der Eingangskanal. Zwei Anhänge sind angekommen:",
+  mailFrom: "Von: Bäckerei Muster AG · angebot@baeckerei-muster.example",
+  mailSubj: "Betreff: Angebot ANG-2026-1247 · Filiale 3000 Luzern",
+  mailBody: "Guten Tag\nIm Anhang unser Angebot für die Filiale 3000 (Luzern), gültig bis 20.12.2026.\nFreundliche Grüsse\nBäckerei Muster AG",
+  attT: "Anhänge", scanBtn: "Scannen", scanBoth: "Beide Dateien scannen",
+  scanPend: "nicht geprüft", scanRun: "wird gescannt …", scanOk: "Sauber · Prüfung bestanden", scanBlock: "BLOCKIERT · in Quarantäne verschoben",
+  p1hint: "Tipp: Die zweite Datei sieht nur aus wie eine PDF. Starten Sie den Scan — einzeln oder für beide Dateien.",
+  p2t: "Schritt 2 · Malware Scanning",
+  p2i: "Jede Datei wird gescannt, bevor irgendetwas extrahiert oder geöffnet wird. Eine blockierte Datei kommt nie in die Extraktion — es gibt keinen Weg an der Prüfung vorbei.",
+  p2ok: "Ergebnis: Die echte PDF ist sauber und darf weiter. Die .exe wurde blockiert und in Quarantäne verschoben.",
+  p2wait: "Noch ist nicht alles geprüft. Scannen Sie die verbleibenden Dateien.",
+  contDox: "Weiter: DOX-Extraktion",
+  p3t: "Schritt 3 · DOX-Extraktion",
+  p3i: "DOX (Document Information Extraction) liest die saubere PDF und schlägt Feldwerte vor — mit Konfidenz pro Feld. Was unter der Schwelle liegt, muss ein Mensch gegen den Scan-Ausschnitt bestätigen.",
+  extractBtn: "Extraktion starten", extracting: "DOX extrahiert …",
+  thrT: "Konfidenz-Schwelle", thrNote: "Felder unter {t} % müssen manuell bestätigt werden — aktuell: {n}",
+  confW: "Konfidenz", needConf: "Bestätigung nötig", isConf: "Bestätigt ✓",
+  showSnip: "Ausschnitt ansehen", hideSnip: "Ausschnitt schliessen", confBtn: "Wert bestätigen",
+  snipPos2: "Scan-Ausschnitt · Zeile Position 2:\n«Nussgipfel …… Menge: 40 …… Einzelpreis CHF 9.00»",
+  snipGen: "Scan-Ausschnitt: «{v}»",
+  fLieferant: "Lieferant", fAngNr: "Angebotsnummer", fFiliale: "Filiale", fBetrag: "Gesamtbetrag", fPos2: "Position 2 · Menge (Nussgipfel)", fValid: "Gültig bis",
+  contChecks: "Weiter: Prüfung (15 Checks)",
+  p4t: "Schritt 4 · Prüfung — 15 Retail-Checks (serverseitig)",
+  p4i: "Dasselbe Regelwerk wie im echten Betrieb (212–225, 898): Ein Fehler (E) stoppt den Antrag, Warnungen (W) darf die Verwaltung später zur Kenntnis nehmen.",
+  runChecks: "Prüfung starten", rerunChecks: "Prüfung erneut starten", runRunning: "Prüfung läuft …",
+  chkOk: "OK ✓", chkW: "Warnung (W)", chkE: "Fehler (E)", chkSkip: "— nicht geprüft",
+  c212: "Lieferant gesperrt", c213: "Filiale geschlossen", c214: "Angebot abgelaufen", c215: "Betrag unter CHF 150 (Mindestbetrag)",
+  c216: "Über Filialbudget", c217: "Freitext-Position", c218: "Material nicht in den Stammdaten", c219: "Material nicht gelistet",
+  c220: "Preisabweichung > 10 %", c221: "Packungsgrösse falsch", c222: "Saisonale Listung", c223: "EUR-Währung statt CHF",
+  c224: "Liefertage Bäckerei (Mo/Di/Do)", c225: "MwSt Lebensmittel 2.6 %", c898: "Betrag über CHF 10'000 (Eskalation)",
+  failT: "214 · Angebot abgelaufen — Fehler (E)", failD: "Das Angebot war nur bis 20.12.2026 gültig. Status: «Abgelehnt – Angebot abgelaufen». Die Reise stoppt hier — bis ein gültiges Angebot vorliegt.",
+  reqV2: "Aktualisiertes Angebot anfordern",
+  v2Box: "Neue E-Mail des Lieferanten: Angebot v2, gültig bis 31.01.2027. Die Extraktion wurde automatisch erneut ausgeführt — jetzt die Prüfung wiederholen.",
+  passT: "Alle 15 Checks gelaufen — kein Fehler, 2 Warnungen (W)", passD: "220 Preisabweichung 12 % und 224 Liefertage sind Warnungen, keine Fehler. Die Verwaltung kann sie im nächsten Schritt zur Kenntnis nehmen und weiterarbeiten.",
+  contFE: "Weiter: FE-Bearbeitung",
+  p5t: "Schritt 5 · FE-Bearbeitung (Fiori Elements)",
+  p5i: "Die Verwaltung arbeitet in genau einer Fiori-Elements-App. Die zwei Warnungen müssen je einzeln zur Kenntnis genommen werden — erst dann wird «Prüfen» aktiv.",
+  sod: "Funktionstrennung: Erfasser ≠ Prüfer ≠ Freigeber. Dieselbe Person kann einen Antrag nicht erfassen, prüfen und freigeben.",
+  ackW: "Zur Kenntnis genommen",
+  warn220: "Warnung 220 · Preisabweichung 12 % über dem letzten Preis",
+  warn224: "Warnung 224 · Liefertage weichen vom Filialrhythmus ab",
+  pruefenBtn: "Prüfen (USER02 · Peter Prüfer)",
+  posT: "Positionen", colMat: "Material", colMenge: "Menge", colPreis: "Einzelpreis", colSum: "Betrag",
+  feEarly: "Hier erscheint der Antrag, sobald die Prüfung in Schritt 4 ohne Fehler durch ist.",
+  feDone: "Geprüft ✓ — der Antrag liegt jetzt als Aufgabe in der My Inbox der freigebenden Person.",
+  kLief: "Lieferant", kFil: "Filiale", kBetr: "Gesamtbetrag", kValid: "Gültig bis", kStatus: "Status",
+  p6t: "Schritt 6 · My Inbox — Freigabe",
+  p6i: "Die freigebende Person (USER03 · Laura Freigeber) öffnet keine Fachanwendung. Die Aufgabe liegt in der zentralen Inbox — mit Betrag und Warnungs-Zusammenfassung — und wird genau dort entschieden.",
+  inboxEmpty: "Keine offenen Aufgaben. Sobald ein Antrag geprüft ist, erscheint er hier als Aufgabe.",
+  taskT: "Aufgabe: Angebot ANG-2026-1247 freigeben",
+  taskMeta: "Betrag CHF 1'440.00 · Filiale 3000 Luzern · 2 Warnungen (220 Preis, 224 Liefertage) · Geprüft von USER02",
+  approveBtn: "Genehmigen",
+  approvedNote: "Freigegeben ✓ — entschieden in der Inbox, ohne die Fachanwendung je zu öffnen. Die Entscheidung steht im Protokoll.",
+  contPO: "Weiter: Bestellung anlegen",
+  p7t: "Schritt 7 · Bestellung anlegen (BAPI_PO_CREATE1)",
+  p7i: "Nach der Freigabe legt die Verwaltung die Bestellung an. Das Backend ruft BAPI_PO_CREATE1 auf (Simulation) und zeigt die RETURN-Tabelle wie im echten System.",
+  poBtn: "Bestellung anlegen", poNum: "PO-Nummer", poMsg: "Bestellung angelegt",
+  retTyp: "Typ", retCls: "Klasse", retNr: "Nr.", retMsg: "Nachricht",
+  poEarly: "Die Bestellung kann erst nach der Freigabe (Schritt 6) angelegt werden.",
+  contAn: "Weiter: Analyse ansehen",
+  p8t: "Schritt 8 · Analyse aktualisiert (ALP)",
+  p8i: "Management sieht denselben Datenbestand — als Analyse, nicht als Arbeitsliste. Die neue Bestellung ist sofort in den Zahlen sichtbar. Nur Lesezugriff.",
+  kpiVol: "Gesamtvolumen", kpiPO: "Bestellungen", kpiFil: "davon Filiale 3000",
+  perFil: "Volumen pro Filiale (CHF)",
+  doneT: "Reise abgeschlossen ✓", doneD: "Ein Angebot ist vom E-Mail-Eingang bis zur Bestellung durchgelaufen — über einen Service, einen Datenbestand und drei Rollen-Sichten. Beide Fehlerpfade (Malware-Datei, abgelaufenes Angebot) wurden erkannt und korrigiert.",
+  fotoT: "Foto-Upload (Freestyle)",
+  fotoD: "Das kleine Freestyle-Magnet ist die Ergänzung für die Front: Beleg fotografieren, hochladen — Scanning, DOX und Checks laufen danach serverseitig exakt wie beim E-Mail-Anhang.",
+  fotoBtn: "Foto aufnehmen (Simulation)", fotoDone: "Foto hochgeladen ✓ — es durchläuft jetzt Scanning & DOX wie ein E-Mail-Anhang.",
+  backJourney: "Zurück zur Reise",
+  lgStart: "Simulation gestartet — Fundament: 1 Service, 1 Datenbestand, 1 Berechtigungskonzept.",
+  lgRole: "Rolle gewechselt: {r} — Launchpad zeigt die Sichten dieser Rolle.",
+  lgMail: "E-Mail von Bäckerei Muster AG eingegangen — 2 Anhänge, noch ungeprüft.",
+  lgScanStart: "Malware Scanning gestartet: {f}",
+  lgPdfOk: "Malware Scanning: Angebot_Baeckerei_Muster.pdf → sauber, freigegeben für die Extraktion.",
+  lgExeBlock: "Malware Scanning: Angebot_Rechnung.pdf.exe → BLOCKIERT & in Quarantäne verschoben. Datei erreicht die Extraktion nicht.",
+  lgDoxStart: "DOX-Extraktion gestartet (nur für Dateien, die das Scanning bestanden haben).",
+  lgDox: "DOX-Extraktion abgeschlossen — 5 Felder extrahiert, Antrag ANG-2026-1247 als Entwurf angelegt (18 Anträge gesamt).",
+  lgConfirm: "Feld manuell bestätigt: {f} = {v} (Konfidenz war unter der Schwelle).",
+  lgThr: "Konfidenz-Schwelle auf {t} % gesetzt — {n} Feld(er) brauchen eine Bestätigung.",
+  lgChecks1: "Prüfung gestartet — 15 Retail-Checks (212–225, 898).",
+  lg214: "Check 214 FEHLER (E): Angebot abgelaufen (gültig bis 20.12.2026). Status: Abgelehnt – Angebot abgelaufen.",
+  lgV2Req: "Aktualisiertes Angebot beim Lieferanten angefordert.",
+  lgV2: "Angebot v2 erhalten (gültig bis 31.01.2027) — Extraktion automatisch wiederholt, Felder aktualisiert.",
+  lgChecks2: "Prüfung erneut gestartet (Angebot v2).",
+  lgPass: "Prüfung bestanden — 0 Fehler, 2 Warnungen (220 Preisabweichung 12 %, 224 Liefertage) gehen an die Verwaltung.",
+  lgAck: "Warnung {c} von der Verwaltung zur Kenntnis genommen.",
+  lgPruefen: "USER02 (Peter Prüfer) hat geprüft — Status: Geprüft. Freigabe-Aufgabe in My Inbox erzeugt (Funktionstrennung eingehalten).",
+  lgApprove: "USER03 (Laura Freigeber) hat in My Inbox genehmigt — Status: Freigegeben. Die Fachanwendung wurde nie geöffnet.",
+  lgPO: "BAPI_PO_CREATE1 aufgerufen → Bestellung 4500000124 angelegt. RETURN: S / 06 / 311 «Bestellung angelegt».",
+  lgAn: "Analyse aktualisiert: Gesamtvolumen CHF 20'515 (+1'440), Filiale 3000 CHF 5'145, Bestellungen 3 → 4.",
+  lgFoto: "Foto-Upload: Beleg von der Front hochgeladen → Malware Scanning & DOX wie beim E-Mail-Kanal.",
+  lgReset: "Simulation zurückgesetzt — Ausgangslage: 17 Anträge, CHF 19'075."
+}
+};
+I18N.en = {
+  brandSub: "What the system would look like inside a real company — one service, three role-based views",
+  badge: "Design-Logic Demo · Simulation · Dummy Data",
+  fundT: "Foundation — built once, used by every role",
+  fund1t: "1 CAP backend service", fund1d: "ScanToPoService — one logic for all channels",
+  fund2t: "1 dataset", fund2d: "17 requests · Total volume CHF 19'075 · Branches 1000–5000",
+  fund3t: "1 authorisation concept", fund3d: "Roles & segregation of duties enforced server-side",
+  rolesT: "Switch role — the launchpad only shows what this role needs:",
+  roleV: "Administration", roleF: "Operative Front", roleM: "Management",
+  personaV: "Anna Erfasser", personaF: "Peter at the Front", personaM: "Laura Leitung",
+  lpT: "Launchpad", lpSub: "SAP Build Work Zone · role-based — same door, different room",
+  logT: "Log", logSub: "Every decision is written down",
+  phasesT: "Rollout in three phases",
+  ph1t: "Phase 1 · Fiori Elements + My Inbox", ph1d: "The productive core from day one: transactions in one FE app, approval runs through the central inbox — managers never open the business app.",
+  ph2t: "Phase 2 · E-mail automation + Malware Scanning", ph2d: "An intake channel instead of typing: shared mailbox → malware scanning → DOX extraction → 15 retail checks. No attachment is processed unscanned.",
+  ph3t: "Phase 3 · Analytics for management", ph3d: "One ALP view on the same dataset. Management watches, but never intervenes — technically read-only.",
+  ph1s: "Steps 5 · 6 · 7", ph2s: "Steps 1 · 2 · 3 · 4", ph3s: "Step 8",
+  phaseShort: "Phase",
+  steps: ["E-mail intake","Malware Scanning","DOX extraction","Validation · 15 checks","FE processing","My Inbox approval","Create purchase order","Analytics updated"],
+  stepPhase: [2,2,2,2,1,1,1,3],
+  reset: "Reset simulation",
+  backCurrent: "Go to current step",
+  honest: "Design-logic demo · Simulation · Dummy data — not a real system, no real data.",
+  statusOf: "Request ANG-2026-1247 · Status:",
+  stNone: "not created yet", stEntwurf: "Draft", stAbgelehnt: "Rejected – offer expired",
+  stPruefung: "In validation", stGeprueft: "Checked", stFreigegeben: "Approved", stPO: "Purchase order created",
+  roleNeeded: "Intended role for this step:", switchRole: "Switch role",
+  roBanner: "Management has read-only access — no actions are possible in this view. Switch role to keep playing.",
+  personaNoteV: "Anna maintains requests in the Fiori Elements app. She may approve nothing — that is segregation of duties.",
+  personaNoteF: "Peter works at the front. For him, intake is a channel (e-mail / photo), not an application he has to learn.",
+  personaNoteM: "Laura sees figures and trends — read-only. Intervening always happens through the roles designated for it.",
+  tileFE: "Process offers", tileFEs: "Fiori Elements · List Report / Object Page", antraegeW: "requests",
+  tileInbox: "My Inbox", tileInboxS: "Central approval tasks", taskW: "open task",
+  tileMail: "E-mail inbox", tileMailS: "Shared mailbox · intake channel", newMailW: "new message",
+  tileFoto: "Photo upload", tileFotoS: "Freestyle · small tile for receipts",
+  tileScan: "Scan status", tileScanS: "Malware scanning · results",
+  tileALP: "Analytics", tileALPS: "ALP · Analytical List Page",
+  tileKPI: "Total volume", readOnly: "Read-only access",
+  openView: "Open view",
+  p1t: "Step 1 · E-mail intake (shared mailbox)",
+  p1i: "The supplier sends its offer to the shared mailbox. No form, no portal — the e-mail is the intake channel. Two attachments have arrived:",
+  mailFrom: "From: Bäckerei Muster AG · angebot@baeckerei-muster.example",
+  mailSubj: "Subject: Offer ANG-2026-1247 · Branch 3000 Lucerne",
+  mailBody: "Hello\nPlease find attached our offer for branch 3000 (Lucerne), valid until 20.12.2026.\nKind regards\nBäckerei Muster AG",
+  attT: "Attachments", scanBtn: "Scan", scanBoth: "Scan both files",
+  scanPend: "not scanned", scanRun: "scanning …", scanOk: "Clean · scan passed", scanBlock: "BLOCKED · moved to quarantine",
+  p1hint: "Tip: the second file only looks like a PDF. Start the scan — individually or for both files.",
+  p2t: "Step 2 · Malware Scanning",
+  p2i: "Every file is scanned before anything is extracted or opened. A blocked file never reaches extraction — there is no way around the scan.",
+  p2ok: "Result: the real PDF is clean and may proceed. The .exe was blocked and moved to quarantine.",
+  p2wait: "Not everything has been scanned yet. Scan the remaining files.",
+  contDox: "Continue: DOX extraction",
+  p3t: "Step 3 · DOX extraction",
+  p3i: "DOX (Document Information Extraction) reads the clean PDF and proposes field values — with a confidence per field. Anything below the threshold must be confirmed by a human against the scan snippet.",
+  extractBtn: "Start extraction", extracting: "DOX is extracting …",
+  thrT: "Confidence threshold", thrNote: "Fields below {t}% need manual confirmation — currently: {n}",
+  confW: "Confidence", needConf: "Confirmation required", isConf: "Confirmed ✓",
+  showSnip: "View snippet", hideSnip: "Close snippet", confBtn: "Confirm value",
+  snipPos2: "Scan snippet · line item 2:\n«Nussgipfel …… quantity: 40 …… unit price CHF 9.00»",
+  snipGen: "Scan snippet: «{v}»",
+  fLieferant: "Supplier", fAngNr: "Offer number", fFiliale: "Branch", fBetrag: "Total amount", fPos2: "Item 2 · Quantity (Nussgipfel)", fValid: "Valid until",
+  contChecks: "Continue: Validation (15 checks)",
+  p4t: "Step 4 · Validation — 15 retail checks (server-side)",
+  p4i: "The same rule set as in real operations (212–225, 898): an error (E) stops the request, warnings (W) can later be acknowledged by Administration.",
+  runChecks: "Start validation", rerunChecks: "Run validation again", runRunning: "Validating …",
+  chkOk: "OK ✓", chkW: "Warning (W)", chkE: "Error (E)", chkSkip: "— not checked",
+  c212: "Supplier blocked", c213: "Branch closed", c214: "Offer expired", c215: "Amount below CHF 150 (minimum)",
+  c216: "Over branch budget", c217: "Free-text item", c218: "Material not in master data", c219: "Material not listed",
+  c220: "Price deviation > 10%", c221: "Wrong pack size", c222: "Seasonal listing", c223: "EUR currency instead of CHF",
+  c224: "Bakery delivery days (Mon/Tue/Thu)", c225: "VAT food 2.6%", c898: "Amount over CHF 10'000 (escalation)",
+  failT: "214 · Offer expired — Error (E)", failD: "The offer was only valid until 20.12.2026. Status: «Rejected – offer expired». The journey stops here — until a valid offer exists.",
+  reqV2: "Request updated offer",
+  v2Box: "New e-mail from the supplier: offer v2, valid until 31.01.2027. Extraction was re-run automatically — now repeat the validation.",
+  passT: "All 15 checks ran — no errors, 2 warnings (W)", passD: "220 price deviation 12% and 224 delivery days are warnings, not errors. Administration can acknowledge them in the next step and carry on.",
+  contFE: "Continue: FE processing",
+  p5t: "Step 5 · FE processing (Fiori Elements)",
+  p5i: "Administration works in exactly one Fiori Elements app. Both warnings must be acknowledged individually — only then does «Check» become active.",
+  sod: "Segregation of duties: Creator ≠ Checker ≠ Approver. The same person cannot create, check and approve a request.",
+  ackW: "Acknowledged",
+  warn220: "Warning 220 · Price deviation 12% above the last price",
+  warn224: "Warning 224 · Delivery days differ from the branch rhythm",
+  pruefenBtn: "Check (USER02 · Peter Prüfer)",
+  posT: "Items", colMat: "Material", colMenge: "Qty", colPreis: "Unit price", colSum: "Amount",
+  feEarly: "The request appears here as soon as validation in step 4 passes without errors.",
+  feDone: "Checked ✓ — the request is now a task in the approver's My Inbox.",
+  kLief: "Supplier", kFil: "Branch", kBetr: "Total amount", kValid: "Valid until", kStatus: "Status",
+  p6t: "Step 6 · My Inbox — approval",
+  p6i: "The approver (USER03 · Laura Freigeber) opens no business application. The task sits in the central inbox — with amount and warning summary — and is decided right there.",
+  inboxEmpty: "No open tasks. As soon as a request has been checked, it appears here as a task.",
+  taskT: "Task: Approve offer ANG-2026-1247",
+  taskMeta: "Amount CHF 1'440.00 · Branch 3000 Lucerne · 2 warnings (220 price, 224 delivery days) · Checked by USER02",
+  approveBtn: "Approve",
+  approvedNote: "Approved ✓ — decided in the inbox, without ever opening the business app. The decision is in the log.",
+  contPO: "Continue: Create purchase order",
+  p7t: "Step 7 · Create purchase order (BAPI_PO_CREATE1)",
+  p7i: "After approval, Administration creates the purchase order. The backend calls BAPI_PO_CREATE1 (simulation) and shows the RETURN table just like the real system.",
+  poBtn: "Create purchase order", poNum: "PO number", poMsg: "Purchase order created",
+  retTyp: "Type", retCls: "Class", retNr: "No.", retMsg: "Message",
+  poEarly: "The purchase order can only be created after approval (step 6).",
+  contAn: "Continue: View analytics",
+  p8t: "Step 8 · Analytics updated (ALP)",
+  p8i: "Management sees the same dataset — as analytics, not as a worklist. The new order is immediately visible in the figures. Read-only access.",
+  kpiVol: "Total volume", kpiPO: "Purchase orders", kpiFil: "of which branch 3000",
+  perFil: "Volume per branch (CHF)",
+  doneT: "Journey complete ✓", doneD: "One offer travelled from e-mail intake to purchase order — via one service, one dataset and three role-based views. Both failure paths (malware file, expired offer) were detected and corrected.",
+  fotoT: "Photo upload (Freestyle)",
+  fotoD: "The small Freestyle tile is the front-line add-on: photograph a receipt, upload it — scanning, DOX and checks then run server-side exactly as for an e-mail attachment.",
+  fotoBtn: "Take photo (simulation)", fotoDone: "Photo uploaded ✓ — it now goes through scanning & DOX like an e-mail attachment.",
+  backJourney: "Back to the journey",
+  lgStart: "Simulation started — foundation: 1 service, 1 dataset, 1 authorisation concept.",
+  lgRole: "Role switched: {r} — launchpad shows this role's views.",
+  lgMail: "E-mail from Bäckerei Muster AG received — 2 attachments, not yet scanned.",
+  lgScanStart: "Malware scanning started: {f}",
+  lgPdfOk: "Malware Scanning: Angebot_Baeckerei_Muster.pdf → clean, released for extraction.",
+  lgExeBlock: "Malware Scanning: Angebot_Rechnung.pdf.exe → BLOCKED & moved to quarantine. File never reaches extraction.",
+  lgDoxStart: "DOX extraction started (only for files that passed scanning).",
+  lgDox: "DOX extraction complete — 5 fields extracted, request ANG-2026-1247 created as draft (18 requests total).",
+  lgConfirm: "Field confirmed manually: {f} = {v} (confidence was below threshold).",
+  lgThr: "Confidence threshold set to {t}% — {n} field(s) need confirmation.",
+  lgChecks1: "Validation started — 15 retail checks (212–225, 898).",
+  lg214: "Check 214 ERROR (E): offer expired (valid until 20.12.2026). Status: Rejected – offer expired.",
+  lgV2Req: "Updated offer requested from the supplier.",
+  lgV2: "Offer v2 received (valid until 31.01.2027) — extraction repeated automatically, fields updated.",
+  lgChecks2: "Validation restarted (offer v2).",
+  lgPass: "Validation passed — 0 errors, 2 warnings (220 price deviation 12%, 224 delivery days) go to Administration.",
+  lgAck: "Warning {c} acknowledged by Administration.",
+  lgPruefen: "USER02 (Peter Prüfer) checked — status: Checked. Approval task created in My Inbox (segregation of duties respected).",
+  lgApprove: "USER03 (Laura Freigeber) approved in My Inbox — status: Approved. The business app was never opened.",
+  lgPO: "BAPI_PO_CREATE1 called → purchase order 4500000124 created. RETURN: S / 06 / 311 «Purchase order created».",
+  lgAn: "Analytics updated: total volume CHF 20'515 (+1'440), branch 3000 CHF 5'145, purchase orders 3 → 4.",
+  lgFoto: "Photo upload: receipt uploaded by the front line → malware scanning & DOX as with the e-mail channel.",
+  lgReset: "Simulation reset — starting point: 17 requests, CHF 19'075."
+};
+I18N.zh = {
+  brandSub: "这套系统在真实企业里会长什么样——一个服务、三种按角色分的视图",
+  badge: "设计逻辑演示 · 模拟 · 虚构数据",
+  fundT: "地基——只建一次，所有角色共用",
+  fund1t: "1 个 CAP 后端服务", fund1d: "ScanToPoService——所有渠道共用一套逻辑",
+  fund2t: "1 套数据", fund2d: "17 个申请 · 总量 CHF 19'075 · 门店 1000–5000",
+  fund3t: "1 套权限", fund3d: "角色与职责分离在服务端校验",
+  rolesT: "切换角色——Launchpad 只显示这个角色需要的内容：",
+  roleV: "行政", roleF: "一线", roleM: "管理层",
+  personaV: "Anna Erfasser（录入）", personaF: "Peter an der Front（一线）", personaM: "Laura Leitung（管理）",
+  lpT: "Launchpad", lpSub: "SAP Build Work Zone · 按角色显示——同一扇门，不同房间",
+  logT: "日志", logSub: "每一步决定都被记录下来",
+  phasesT: "分三期上线",
+  ph1t: "第 1 期 · Fiori Elements + My Inbox", ph1d: "第一天就能用的生产核心：事务在一个 FE 应用里处理，审批走统一收件箱——主管根本不用打开业务应用。",
+  ph2t: "第 2 期 · 邮件自动化 + 恶意软件扫描", ph2d: "用收件通道代替手工录入：共享邮箱 → 恶意软件扫描 → DOX 提取 → 15 项零售校验。任何附件都不会未经扫描就被处理。",
+  ph3t: "第 3 期 · 管理层分析", ph3d: "在同一套数据上加一个 ALP 视图。管理层只看、不动手——技术上就是只读权限。",
+  ph1s: "步骤 5 · 6 · 7", ph2s: "步骤 1 · 2 · 3 · 4", ph3s: "步骤 8",
+  phaseShort: "第 {n} 期",
+  steps: ["邮件到达","恶意软件扫描","DOX 提取","校验 · 15 项检查","FE 处理","My Inbox 审批","创建采购订单","分析已更新"],
+  stepPhase: [2,2,2,2,1,1,1,3],
+  reset: "重置模拟",
+  backCurrent: "回到当前步骤",
+  honest: "设计逻辑演示 · 模拟 · 虚构数据——不是真系统，没有真实数据。",
+  statusOf: "申请 ANG-2026-1247 · 状态：",
+  stNone: "尚未创建", stEntwurf: "草稿", stAbgelehnt: "已拒绝 – 报价已过期",
+  stPruefung: "校验中", stGeprueft: "已审核", stFreigegeben: "已批准", stPO: "采购订单已创建",
+  roleNeeded: "这一步预定的角色：", switchRole: "切换角色",
+  roBanner: "管理层只有只读权限——这个视图里不能执行任何操作。切换角色可继续游玩。",
+  personaNoteV: "Anna 在 Fiori Elements 应用里维护申请。她不能批准任何东西——这就是职责分离。",
+  personaNoteF: "Peter 在一线工作。对他来说，录入是一个通道（邮件 / 拍照），不是一个要学的应用。",
+  personaNoteM: "Laura 只看数字和趋势——只读。要干预，永远走为此设定的角色。",
+  tileFE: "处理报价", tileFEs: "Fiori Elements · 列表页 / 对象页", antraegeW: "个申请",
+  tileInbox: "My Inbox", tileInboxS: "统一审批待办", taskW: "个待办任务",
+  tileMail: "邮件收件箱", tileMailS: "共享邮箱 · 录入通道", newMailW: "封新邮件",
+  tileFoto: "拍照上传", tileFotoS: "Freestyle · 补件小磁贴",
+  tileScan: "扫描状态", tileScanS: "恶意软件扫描 · 结果",
+  tileALP: "分析", tileALPS: "ALP · 分析列表页",
+  tileKPI: "总量", readOnly: "只读权限",
+  openView: "打开视图",
+  p1t: "第 1 步 · 邮件到达（共享邮箱）",
+  p1i: "供应商把报价发到共享邮箱。没有表单、没有门户——邮件就是录入通道。邮件带了两个附件：",
+  mailFrom: "发件人：Bäckerei Muster AG · angebot@baeckerei-muster.example",
+  mailSubj: "主题：报价 ANG-2026-1247 · 门店 3000 卢塞恩",
+  mailBody: "您好\n附件是我们给门店 3000（卢塞恩）的报价，有效期至 2026 年 12 月 20 日。\n此致\nBäckerei Muster AG",
+  attT: "附件", scanBtn: "扫描", scanBoth: "两个文件都扫描",
+  scanPend: "未扫描", scanRun: "扫描中 …", scanOk: "干净 · 扫描通过", scanBlock: "已拦截 · 移入隔离区",
+  p1hint: "提示：第二个文件只是看起来像 PDF。开始扫描吧——可以逐个扫，也可以一起扫。",
+  p2t: "第 2 步 · 恶意软件扫描（Malware Scanning）",
+  p2i: "每个文件在被提取或打开之前都要先过扫描。被拦截的文件永远进不了提取环节——没有绕过扫描的路。",
+  p2ok: "结果：真正的 PDF 干净，可以继续。.exe 已被拦截并移入隔离区。",
+  p2wait: "还没有全部扫完。请扫描剩下的文件。",
+  contDox: "继续：DOX 提取",
+  p3t: "第 3 步 · DOX 提取",
+  p3i: "DOX（文档信息提取）读取干净的 PDF，给出每个字段的建议值和置信度。低于阈值的字段，必须由人工对照扫描片段确认。",
+  extractBtn: "开始提取", extracting: "DOX 提取中 …",
+  thrT: "置信度阈值", thrNote: "低于 {t}% 的字段必须人工确认——当前有 {n} 个",
+  confW: "置信度", needConf: "需要确认", isConf: "已确认 ✓",
+  showSnip: "查看片段", hideSnip: "关闭片段", confBtn: "确认该值",
+  snipPos2: "扫描片段 · 第 2 行明细：\n«Nussgipfel …… 数量：40 …… 单价 CHF 9.00»",
+  snipGen: "扫描片段：「{v}」",
+  fLieferant: "供应商", fAngNr: "报价编号", fFiliale: "门店", fBetrag: "总金额", fPos2: "第 2 行 · 数量（Nussgipfel）", fValid: "有效期至",
+  contChecks: "继续：校验（15 项检查）",
+  p4t: "第 4 步 · 校验——15 项零售检查（服务端）",
+  p4i: "和真实运营同一套规则（212–225、898）：错误（E）会停住申请，警告（W）可以由行政在后面确认接受。",
+  runChecks: "开始校验", rerunChecks: "重新校验", runRunning: "校验中 …",
+  chkOk: "通过 ✓", chkW: "警告 (W)", chkE: "错误 (E)", chkSkip: "— 未检查",
+  c212: "供应商被冻结", c213: "门店已关闭", c214: "报价已过期", c215: "金额低于 CHF 150（最低金额）",
+  c216: "超出门店预算", c217: "自由文本行", c218: "物料不在主数据中", c219: "物料未上架",
+  c220: "价格偏差 > 10%", c221: "包装规格不对", c222: "季节性上架", c223: "欧元计价而非瑞郎",
+  c224: "面包房配送日（周一/二/四）", c225: "食品增值税 2.6%", c898: "金额超过 CHF 10'000（升级）",
+  failT: "214 · 报价已过期——错误 (E)", failD: "这份报价只有效到 2026 年 12 月 20 日。状态变为「已拒绝 – 报价已过期」。旅程在这里停住——直到拿到一份有效报价。",
+  reqV2: "向供应商索取更新报价",
+  v2Box: "供应商回了新邮件：报价 v2，有效期至 2027 年 1 月 31 日。提取已自动重跑——现在重新校验。",
+  passT: "15 项检查全部跑完——无错误，2 条警告 (W)", passD: "220 价格偏差 12% 和 224 配送日只是警告、不是错误。行政可以在下一步逐条确认接受并继续处理。",
+  contFE: "继续：FE 处理",
+  p5t: "第 5 步 · FE 处理（Fiori Elements）",
+  p5i: "行政只在一个 Fiori Elements 应用里工作。两条警告必须逐条确认知悉——之后「审核」按钮才会激活。",
+  sod: "职责分离：录入者 ≠ 审核者 ≠ 批准者。同一个人不能录入、审核又批准同一张单。",
+  ackW: "已知悉",
+  warn220: "警告 220 · 价格比上次高出 12%",
+  warn224: "警告 224 · 配送日与门店节奏不一致",
+  pruefenBtn: "审核（USER02 · Peter Prüfer）",
+  posT: "明细行", colMat: "物料", colMenge: "数量", colPreis: "单价", colSum: "金额",
+  feEarly: "第 4 步校验无错误通过后，申请会出现在这里。",
+  feDone: "已审核 ✓——申请现在是批准人 My Inbox 里的一条待办。",
+  kLief: "供应商", kFil: "门店", kBetr: "总金额", kValid: "有效期至", kStatus: "状态",
+  p6t: "第 6 步 · My Inbox——审批",
+  p6i: "批准人（USER03 · Laura Freigeber）不打开任何业务应用。待办就在统一收件箱里——带着金额和警告摘要——就在那里做决定。",
+  inboxEmpty: "没有待办任务。申请一旦审核完成，就会作为待办出现在这里。",
+  taskT: "待办：批准报价 ANG-2026-1247",
+  taskMeta: "金额 CHF 1'440.00 · 门店 3000 卢塞恩 · 2 条警告（220 价格、224 配送日）· 由 USER02 审核",
+  approveBtn: "批准",
+  approvedNote: "已批准 ✓——在收件箱里就决定了，全程没有打开业务应用。决定已写入日志。",
+  contPO: "继续：创建采购订单",
+  p7t: "第 7 步 · 创建采购订单（BAPI_PO_CREATE1）",
+  p7i: "批准之后，行政创建采购订单。后端调用 BAPI_PO_CREATE1（模拟），并像真系统一样显示 RETURN 表。",
+  poBtn: "创建采购订单", poNum: "PO 编号", poMsg: "采购订单已创建",
+  retTyp: "类型", retCls: "类", retNr: "编号", retMsg: "消息",
+  poEarly: "只有在第 6 步批准之后，才能创建采购订单。",
+  contAn: "继续：查看分析",
+  p8t: "第 8 步 · 分析已更新（ALP）",
+  p8i: "管理层看到的是同一套数据——是分析，不是工作清单。新订单立刻反映在数字里。只读权限。",
+  kpiVol: "总量", kpiPO: "采购订单数", kpiFil: "其中门店 3000",
+  perFil: "各门店量（CHF）",
+  doneT: "旅程完成 ✓", doneD: "一份报价从邮件到达一路走到了采购订单——靠一个服务、一套数据、三种按角色分的视图。两条失败路径（恶意文件、过期报价）都被识别并修正了。",
+  fotoT: "拍照上传（Freestyle）",
+  fotoD: "这个 Freestyle 小磁贴是一线的补充入口：拍下单据、上传——之后的扫描、DOX 和校验在服务端跑，和邮件附件完全一样。",
+  fotoBtn: "拍照（模拟）", fotoDone: "照片已上传 ✓——现在会像邮件附件一样走扫描和 DOX。",
+  backJourney: "回到旅程",
+  lgStart: "模拟开始——地基：1 个服务、1 套数据、1 套权限。",
+  lgRole: "已切换角色：{r}——Launchpad 显示该角色的视图。",
+  lgMail: "收到 Bäckerei Muster AG 的邮件——2 个附件，尚未扫描。",
+  lgScanStart: "恶意软件扫描开始：{f}",
+  lgPdfOk: "恶意软件扫描：Angebot_Baeckerei_Muster.pdf → 干净，放行进入提取。",
+  lgExeBlock: "恶意软件扫描：Angebot_Rechnung.pdf.exe → 已拦截并移入隔离区。该文件不会进入提取。",
+  lgDoxStart: "DOX 提取开始（只处理通过扫描的文件）。",
+  lgDox: "DOX 提取完成——提取了 5 个字段，申请 ANG-2026-1247 已建为草稿（申请总数 18）。",
+  lgConfirm: "人工确认字段：{f} = {v}（置信度低于阈值）。",
+  lgThr: "置信度阈值设为 {t}%——{n} 个字段需要确认。",
+  lgChecks1: "校验开始——15 项零售检查（212–225、898）。",
+  lg214: "检查 214 错误 (E)：报价已过期（有效期至 2026-12-20）。状态：已拒绝 – 报价已过期。",
+  lgV2Req: "已向供应商索取更新报价。",
+  lgV2: "收到报价 v2（有效期至 2027-01-31）——提取已自动重跑，字段已更新。",
+  lgChecks2: "重新开始校验（报价 v2）。",
+  lgPass: "校验通过——0 个错误，2 条警告（220 价格偏差 12%、224 配送日）转交行政确认。",
+  lgAck: "行政已确认知悉警告 {c}。",
+  lgPruefen: "USER02（Peter Prüfer）已审核——状态：已审核。已在 My Inbox 生成审批待办（职责分离已遵守）。",
+  lgApprove: "USER03（Laura Freigeber）在 My Inbox 中批准——状态：已批准。全程未打开业务应用。",
+  lgPO: "调用 BAPI_PO_CREATE1 → 采购订单 4500000124 已创建。RETURN：S / 06 / 311「采购订单已创建」。",
+  lgAn: "分析已更新：总量 CHF 20'515（+1'440），门店 3000 CHF 5'145，采购订单 3 → 4。",
+  lgFoto: "拍照上传：一线已上传单据照片 → 与邮件通道一样走恶意软件扫描和 DOX。",
+  lgReset: "模拟已重置——起点：17 个申请，CHF 19'075。"
+};
+
+/* ================= STATE ================= */
+var PDF = "Angebot_Baeckerei_Muster.pdf", EXE = "Angebot_Rechnung.pdf.exe";
+var S;
+function freshState(){
+  return {
+    lang: "de", role: "front", step: 1, view: 1, maxStep: 1,
+    scan: { pdf: "pend", exe: "pend" }, scanning: false,
+    extracted: false, extracting: false, threshold: 80,
+    confirmed: {}, snippet: null,
+    checkRun: 0, checkRunning: false, v2: false, v2busy: false,
+    ack: { w220: false, w224: false },
+    status: "none", inbox: 0, mailNew: 1, po: false, done: false,
+    antraege: 17, fotoDone: false, logCount: 0, clockMin: 9*60+12
+  };
+}
+S = freshState();
+
+var CHECKS = [212,213,214,215,216,217,218,219,220,221,222,223,224,225,898];
+var FIELDS = [
+  { id:"lieferant", key:"fLieferant", val:"Bäckerei Muster AG", conf:99 },
+  { id:"angnr", key:"fAngNr", val:"ANG-2026-1247", conf:96 },
+  { id:"filiale", key:"fFiliale", val:"3000 Luzern", conf:97 },
+  { id:"betrag", key:"fBetrag", val:"CHF 1'440.00", conf:88 },
+  { id:"pos2", key:"fPos2", val:"40", conf:61 }
+];
+var BRANCHES = [
+  { nr:"1000", name:"Zürich", v:5240 }, { nr:"2000", name:"Winterthur", v:4180 },
+  { nr:"3000", name:"Luzern", v:3705 }, { nr:"4000", name:"Bern", v:3310 }, { nr:"5000", name:"Basel", v:2640 }
+];
+
+/* ================= HELPERS ================= */
+function t(k){ var d = I18N[S.lang]; return (d && d[k] !== undefined) ? d[k] : (I18N.de[k] || k); }
+function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function el(id){ return document.getElementById(id); }
+function fill(s, map){ var out = s; for (var k in map) out = out.split("{"+k+"}").join(map[k]); return out; }
+function phaseLabel(n){ return S.lang === "zh" ? fill(t("phaseShort"), {n:n}) : t("phaseShort") + " " + n; }
+
+function log(kind, key, map){
+  var txt = t(key); if (map) txt = fill(txt, map);
+  S.clockMin += 1 + (S.logCount % 3); S.logCount++;
+  var hh = Math.floor(S.clockMin/60), mm = S.clockMin % 60;
+  var time = (hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;
+  var d = document.createElement("div");
+  d.className = "log-e " + kind;
+  d.innerHTML = '<span class="lt">' + time + '</span>' + esc(txt);
+  var box = el("log"); box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+
+/* ================= RENDER: CHROME ================= */
+function renderStatic(){
+  el("brandSub").textContent = t("brandSub");
+  el("demoBadge").textContent = t("badge");
+  el("fundT").textContent = t("fundT");
+  el("fund1t").textContent = t("fund1t"); el("fund1d").textContent = t("fund1d");
+  el("fund2t").textContent = t("fund2t"); el("fund2d").textContent = t("fund2d");
+  el("fund3t").textContent = t("fund3t"); el("fund3d").textContent = t("fund3d");
+  el("rolesT").textContent = t("rolesT");
+  el("lpT").textContent = t("lpT"); el("lpSub").textContent = t("lpSub");
+  el("logT").textContent = t("logT"); el("logSub").textContent = t("logSub");
+  el("phasesT").textContent = t("phasesT");
+  el("ph1t").textContent = t("ph1t"); el("ph1d").textContent = t("ph1d"); el("ph1s").textContent = t("ph1s");
+  el("ph2t").textContent = t("ph2t"); el("ph2d").textContent = t("ph2d"); el("ph2s").textContent = t("ph2s");
+  el("ph3t").textContent = t("ph3t"); el("ph3d").textContent = t("ph3d"); el("ph3s").textContent = t("ph3s");
+  el("resetBtn").textContent = t("reset");
+  el("honestLine").textContent = t("honest");
+  document.documentElement.lang = S.lang === "zh" ? "zh" : S.lang;
+  var btns = document.querySelectorAll(".lang-switch button");
+  for (var i=0;i<btns.length;i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-lang") === S.lang);
+}
+function renderRoles(){
+  var roles = [ ["verwaltung","roleV","personaV"], ["front","roleF","personaF"], ["management","roleM","personaM"] ];
+  el("roleBtns").innerHTML = roles.map(function(r){
+    return '<button class="role-btn' + (S.role===r[0] ? " active" : "") + '" data-role="' + r[0] + '"><b>' +
+      esc(t(r[1])) + '</b><span>' + esc(t(r[2])) + '</span></button>';
+  }).join("");
+  var note = S.role === "verwaltung" ? "personaNoteV" : S.role === "front" ? "personaNoteF" : "personaNoteM";
+  el("personaNote").textContent = t(note);
+}
+function renderProgress(){
+  var html = "";
+  for (var i=1;i<=8;i++){
+    var cls = "pstep";
+    if (i < S.step || S.done) cls += " done";
+    if (i === S.step && !S.done) cls += " active";
+    if (i === 4 && S.status === "abgelehnt") cls += " failed";
+    var dis = i > S.maxStep ? " disabled" : "";
+    html += '<button class="' + cls + '" data-goto="' + i + '"' + dis + '><span class="num">' +
+      (i < S.step || S.done ? "✓" : i) + '</span><span class="nm">' + esc(t("steps")[i-1]) +
+      '</span><span class="ph">' + esc(phaseLabel(t("stepPhase")[i-1])) + '</span></button>';
+  }
+  el("progress").innerHTML = html;
+}
+function statusKey(){
+  return { none:"stNone", entwurf:"stEntwurf", abgelehnt:"stAbgelehnt", pruefung:"stPruefung",
+           geprueft:"stGeprueft", freigegeben:"stFreigegeben", po:"stPO" }[S.status];
+}
+function renderStatus(){
+  var cls = "status-chip" + (S.status === "abgelehnt" ? " st-err" : (S.status === "po" || S.status === "freigegeben") ? " st-ok" : "");
+  var h = '<span class="' + cls + '">' + esc(t("statusOf")) + ' <b>' + esc(t(statusKey())) + '</b></span>';
+  if (S.view !== S.step && !S.done)
+    h += '<button class="btn plum" data-act="gotoCurrent">' + esc(t("backCurrent")) + '</button>';
+  el("statusline").innerHTML = h;
+}
+
+/* ================= RENDER: TILES ================= */
+function tile(o){
+  var badge = o.badge ? '<span class="tile-badge">' + esc(o.badge) + '</span>' : "";
+  var big = o.big ? '<span class="big">' + esc(o.big) + '</span><span class="cnt">' + esc(o.bigSub||"") + '</span>' : "";
+  var ro = o.ro ? '<span class="ro-tag">' + esc(t("readOnly")) + '</span>' : "";
+  return '<button class="tile' + (o.ro ? " ro" : "") + '" data-goto="' + o.goto + '">' + badge +
+    '<span class="tt">' + esc(o.title) + '</span><span class="ts">' + esc(o.sub) + '</span>' + big + ro + '</button>';
+}
+function renderTiles(){
+  var h = "";
+  if (S.role === "verwaltung"){
+    h += tile({ title:t("tileFE"), sub:t("tileFEs"), big:String(S.antraege), bigSub:t("antraegeW"), goto:5 });
+    h += tile({ title:t("tileInbox"), sub:t("tileInboxS"), big: S.inbox ? "1" : "0", bigSub:t("taskW"), badge: S.inbox ? "1" : "", goto:6 });
+  } else if (S.role === "front"){
+    h += tile({ title:t("tileMail"), sub:t("tileMailS"), badge: S.mailNew ? String(S.mailNew) : "", big: S.mailNew ? String(S.mailNew) : "0", bigSub:t("newMailW"), goto:1 });
+    h += tile({ title:t("tileFoto"), sub:t("tileFotoS"), goto:"foto" });
+    h += tile({ title:t("tileScan"), sub:t("tileScanS"), big: scanSummary(), goto:2 });
+  } else {
+    var total = S.po ? 20515 : 19075;
+    h += tile({ title:t("tileALP"), sub:t("tileALPS"), goto:8, ro:true });
+    h += tile({ title:t("tileKPI"), sub:t("kpiVol"), big:"CHF " + fmt(total), goto:8, ro:true });
+  }
+  el("tiles").innerHTML = h;
+}
+function scanSummary(){
+  var ok = (S.scan.pdf === "ok" ? 1 : 0), bl = (S.scan.exe === "blocked" ? 1 : 0);
+  return ok + " ✓ · " + bl + " ⛔";
+}
+
+/* ================= RENDER: WORKSPACE ================= */
+function roleHint(need){
+  if (S.role === need) return "";
+  if (S.role === "management") return '<div class="ro-banner">' + esc(t("roBanner")) + '</div>';
+  return '<div class="role-hint"><span>' + esc(t("roleNeeded")) + ' <b>' +
+    esc(t(need === "verwaltung" ? "roleV" : "roleF")) + '</b></span>' +
+    '<button class="btn secondary" data-act="switchRole" data-role="' + need + '">' + esc(t("switchRole")) + '</button></div>';
+}
+function wsHead(title, intro, need){
+  return '<div class="ws-head"><h2>' + esc(title) + '</h2><p>' + esc(intro) + '</p></div>' + (need ? roleHint(need) : "");
+}
+function attRow(f, name){
+  var st = S.scan[f];
+  var stat = st === "ok" ? '<span class="fstat st-ok">' + esc(t("scanOk")) + '</span>'
+    : st === "blocked" ? '<span class="fstat st-err">' + esc(t("scanBlock")) + '</span>'
+    : st === "run" ? '<span class="fstat st-warn">' + esc(t("scanRun")) + '</span>'
+    : '<span class="fstat st-mut">' + esc(t("scanPend")) + '</span>';
+  var btn = (st === "pend" && S.role !== "management")
+    ? '<button class="btn secondary" data-act="scan" data-f="' + f + '">' + esc(t("scanBtn")) + '</button>' : "";
+  return '<div class="att"><span class="fname">' + esc(name) + '</span>' + btn + stat + '</div>';
+}
+function mailCard(){
+  return '<div class="mail"><div class="mail-head"><div>' + esc(t("mailFrom")) + '</div><div>' +
+    esc(t("mailSubj")) + '</div></div><div class="mail-body">' + esc(t("mailBody")) + '</div></div>' +
+    '<h3 style="margin:14px 0 4px;font-size:14px;">' + esc(t("attT")) + '</h3>' +
+    attRow("pdf", PDF) + attRow("exe", EXE);
+}
+function panel1(){
+  var both = (S.scan.pdf === "pend" || S.scan.exe === "pend") && S.role !== "management";
+  return wsHead(t("p1t"), t("p1i"), "front") + mailCard() +
+    (both ? '<div class="btn-row"><button class="btn" data-act="scanBoth">' + esc(t("scanBoth")) + '</button></div>' : "") +
+    '<div class="result-box info">' + esc(t("p1hint")) + '</div>';
+}
+function panel2(){
+  var h = wsHead(t("p2t"), t("p2i"), "front") + attRow("pdf", PDF) + attRow("exe", EXE);
+  if (S.scan.pdf === "ok" && S.scan.exe === "blocked")
+    h += '<div class="result-box ok">' + esc(t("p2ok")) + '</div>' +
+      '<div class="btn-row"><button class="btn" data-act="goto" data-n="3">' + esc(t("contDox")) + '</button></div>';
+  else if (S.scan.pdf === "ok")
+    h += '<div class="result-box warn">' + esc(t("p2wait")) + '</div>' +
+      '<div class="btn-row"><button class="btn" data-act="goto" data-n="3">' + esc(t("contDox")) + '</button></div>';
+  else
+    h += '<div class="result-box warn">' + esc(t("p2wait")) + '</div>';
+  return h;
+}
+function needsConfirm(){
+  return FIELDS.filter(function(f){ return f.conf < S.threshold && !S.confirmed[f.id]; });
+}
+function panel3(){
+  var h = wsHead(t("p3t"), t("p3i"), "front");
+  if (!S.extracted){
+    h += '<div class="btn-row"><button class="btn" data-act="extract" ' + (S.extracting ? "disabled" : "") + '>' +
+      esc(S.extracting ? t("extracting") : t("extractBtn")) + '</button></div>';
+    return h;
+  }
+  FIELDS.forEach(function(f){
+    var need = f.conf < S.threshold, conf = !!S.confirmed[f.id];
+    var cls = need && !conf ? "needs" : conf ? "done" : "";
+    var fillCls = f.conf < S.threshold ? "low" : f.conf >= 95 ? "" : "mid";
+    h += '<div class="field-box ' + cls + '"><div class="conf-row"><div class="lbl"><span><b>' +
+      esc(t(f.key)) + ':</b> ' + esc(f.val) + '</span><span>' + esc(t("confW")) + ' <b>' + f.conf + ' %</b></span></div>' +
+      '<div class="conf-bar"><div class="conf-fill ' + fillCls + '" style="width:' + f.conf + '%"></div></div></div>';
+    if (need && !conf){
+      h += '<div style="font-size:13px;" class="st-warn">' + esc(t("needConf")) + '</div><div class="btn-row">' +
+        '<button class="btn secondary" data-act="snippet" data-f="' + f.id + '">' + esc(S.snippet === f.id ? t("hideSnip") : t("showSnip")) + '</button>' +
+        '<button class="btn" data-act="confirm" data-f="' + f.id + '">' + esc(t("confBtn")) + '</button></div>';
+      if (S.snippet === f.id)
+        h += '<div class="snippet">' + esc(f.id === "pos2" ? t("snipPos2") : fill(t("snipGen"), {v:f.val})) + '</div>';
+    } else if (conf){
+      h += '<div style="font-size:13px;" class="st-ok">' + esc(t("isConf")) + '</div>';
+    }
+    h += '</div>';
+  });
+  var nc = needsConfirm().length;
+  h += '<div class="slider-row"><label for="thr"><b>' + esc(t("thrT")) + ':</b> <span id="thrVal">' + S.threshold +
+    ' %</span></label><input type="range" id="thr" min="50" max="99" value="' + S.threshold + '">' +
+    '<span style="font-size:13px;">' + esc(fill(t("thrNote"), {t:S.threshold, n:nc})) + '</span></div>';
+  h += '<div class="btn-row"><button class="btn" data-act="goto" data-n="4" ' + (nc > 0 ? "disabled" : "") + '>' +
+    esc(t("contChecks")) + '</button></div>';
+  return h;
+}
+function checkRow(code, res){
+  var r = res === "ok" ? '<span class="res st-ok">' + esc(t("chkOk")) + '</span>'
+    : res === "W" ? '<span class="res st-warn">' + esc(t("chkW")) + '</span>'
+    : res === "E" ? '<span class="res st-err">' + esc(t("chkE")) + '</span>'
+    : res === "run" ? '<span class="res st-warn">…</span>'
+    : '<span class="res st-mut">' + esc(t("chkSkip")) + '</span>';
+  return '<div class="chk-row"><span class="code">' + code + '</span><span>' + esc(t("c" + code)) + '</span>' + r + '</div>';
+}
+function panel4(){
+  var h = wsHead(t("p4t"), t("p4i"), "front");
+  if (S.checkRun === 0 && !S.checkRunning){
+    h += '<div class="btn-row"><button class="btn" data-act="runChecks">' + esc(t("runChecks")) + '</button></div>';
+    h += CHECKS.map(function(c){ return checkRow(c, "skip"); }).join("");
+    return h;
+  }
+  if (S.checkRunning){
+    h += '<div class="result-box info">' + esc(t("runRunning")) + '</div>';
+    h += S.checkShown.map(function(c, i){
+      var res = "skip";
+      if (i < S.checkShown.length) res = S.checkResults ? (S.checkResults[c] || "skip") : "run";
+      return checkRow(c, S.checkResults && S.checkResults[c] ? S.checkResults[c] : "run");
+    }).join("");
+    return h;
+  }
+  if (S.checkRun === 1){
+    h += CHECKS.map(function(c){
+      var res = c === 214 ? "E" : (c < 214 ? "ok" : "skip");
+      return checkRow(c, res);
+    }).join("");
+    h += '<div class="result-box err"><b>' + esc(t("failT")) + '</b><br>' + esc(t("failD")) + '</div>';
+    if (!S.v2)
+      h += '<div class="btn-row"><button class="btn" data-act="reqV2" ' + (S.v2busy ? "disabled" : "") + '>' + esc(t("reqV2")) + '</button></div>';
+    else {
+      h += '<div class="result-box ok">' + esc(t("v2Box")) + '</div>' +
+        '<div class="btn-row"><button class="btn" data-act="runChecks">' + esc(t("rerunChecks")) + '</button></div>';
+    }
+    return h;
+  }
+  /* checkRun === 2: passed with warnings */
+  h += CHECKS.map(function(c){
+    var res = (c === 220 || c === 224) ? "W" : "ok";
+    return checkRow(c, res);
+  }).join("");
+  h += '<div class="result-box warn"><b>' + esc(t("passT")) + '</b><br>' + esc(t("passD")) + '</div>' +
+    '<div class="btn-row"><button class="btn" data-act="goto" data-n="5">' + esc(t("contFE")) + '</button></div>';
+  return h;
+}
+function feObject(){
+  var valid = S.v2 ? "31.01.2027" : "20.12.2026";
+  var pos = [["MAT-1001 · Buttergipfeli","120","CHF 4.00","CHF 480.00"],
+             ["MAT-1042 · Nussgipfel","40","CHF 9.00","CHF 360.00"],
+             ["MAT-1017 · Laugenbrezel","150","CHF 4.00","CHF 600.00"]];
+  var rows = pos.map(function(p){
+    return '<tr><td>' + p[0] + '</td><td class="num">' + p[1] + '</td><td class="num">' + p[2] + '</td><td class="num">' + p[3] + '</td></tr>';
+  }).join("");
+  return '<div class="fe-head"><div class="obj">ANG-2026-1247 · Bäckerei Muster AG</div><div class="kv">' +
+    '<div><b>' + esc(t("kLief")) + '</b>Bäckerei Muster AG</div>' +
+    '<div><b>' + esc(t("kFil")) + '</b>3000 Luzern</div>' +
+    '<div><b>' + esc(t("kBetr")) + '</b>CHF 1\'440.00</div>' +
+    '<div><b>' + esc(t("kValid")) + '</b>' + valid + '</div>' +
+    '<div><b>' + esc(t("kStatus")) + '</b>' + esc(t(statusKey())) + '</div></div></div>' +
+    '<h3 style="margin:14px 0 4px;font-size:14px;">' + esc(t("posT")) + '</h3>' +
+    '<table class="f"><tr><th>' + esc(t("colMat")) + '</th><th class="num">' + esc(t("colMenge")) + '</th><th class="num">' +
+    esc(t("colPreis")) + '</th><th class="num">' + esc(t("colSum")) + '</th></tr>' + rows +
+    '<tr><td colspan="3"><b>Total</b></td><td class="num"><b>CHF 1\'440.00</b></td></tr></table>';
+}
+function panel5(){
+  var h = wsHead(t("p5t"), t("p5i"), "verwaltung");
+  if (S.checkRun !== 2 && S.status !== "geprueft" && S.status !== "freigegeben" && S.status !== "po"){
+    h += '<div class="result-box info">' + esc(t("feEarly")) + '</div>' + feObject();
+    return h;
+  }
+  h += feObject();
+  h += '<div class="result-box info" style="margin-top:12px;">' + esc(t("sod")) + '</div>';
+  if (S.status === "pruefung"){
+    [["w220","warn220","220"],["w224","warn224","224"]].forEach(function(w){
+      h += '<div class="ack-row"><input type="checkbox" id="ack-' + w[0] + '" data-ack="' + w[0] + '" ' +
+        (S.ack[w[0]] ? "checked" : "") + '><label for="ack-' + w[0] + '"><b>' + esc(t(w[1])) + '</b><br>' +
+        '<span>' + esc(t("ackW")) + '</span></label></div>';
+    });
+    var both = S.ack.w220 && S.ack.w224;
+    h += '<div class="btn-row"><button class="btn" data-act="pruefen" ' + (both ? "" : "disabled") + '>' + esc(t("pruefenBtn")) + '</button></div>';
+  } else {
+    h += '<div class="result-box ok">' + esc(t("feDone")) + '</div>' +
+      '<div class="btn-row"><button class="btn" data-act="goto" data-n="6">' + esc(t("tileInbox")) + ' →</button></div>';
+  }
+  return h;
+}
+function panel6(){
+  var h = wsHead(t("p6t"), t("p6i"), "verwaltung");
+  if (S.status === "geprueft" && S.inbox){
+    h += '<div class="field-box"><b>' + esc(t("taskT")) + '</b><div style="font-size:13.5px;margin-top:4px;">' +
+      esc(t("taskMeta")) + '</div><div class="btn-row"><button class="btn" data-act="approve">' +
+      esc(t("approveBtn")) + '</button></div></div>';
+  } else if (S.status === "freigegeben" || S.status === "po"){
+    h += '<div class="result-box ok">' + esc(t("approvedNote")) + '</div>' +
+      '<div class="btn-row"><button class="btn" data-act="goto" data-n="7">' + esc(t("contPO")) + '</button></div>';
+  } else {
+    h += '<div class="result-box info">' + esc(t("inboxEmpty")) + '</div>';
+  }
+  return h;
+}
+function panel7(){
+  var h = wsHead(t("p7t"), t("p7i"), "verwaltung");
+  if (S.po){
+    h += '<div class="result-box ok"><b>' + esc(t("poNum")) + ': 4500000124</b></div>' +
+      '<table class="f"><tr><th>' + esc(t("retTyp")) + '</th><th>' + esc(t("retCls")) + '</th><th>' +
+      esc(t("retNr")) + '</th><th>' + esc(t("retMsg")) + '</th></tr>' +
+      '<tr><td>S</td><td>06</td><td>311</td><td>' + esc(t("poMsg")) + '</td></tr></table>' +
+      '<div class="btn-row"><button class="btn" data-act="goto" data-n="8">' + esc(t("contAn")) + '</button></div>';
+  } else if (S.status === "freigegeben"){
+    h += '<div class="btn-row"><button class="btn" data-act="createPO">' + esc(t("poBtn")) + '</button></div>';
+  } else {
+    h += '<div class="result-box info">' + esc(t("poEarly")) + '</div>';
+  }
+  return h;
+}
+function panel8(){
+  var total = S.po ? 20515 : 19075, pos = S.po ? 4 : 3, fil = S.po ? 5145 : 3705;
+  var max = 6000;
+  var bars = BRANCHES.map(function(b){
+    var v = b.nr === "3000" ? fil : b.v;
+    return '<div class="bar-row"><span>' + b.nr + ' ' + b.name + '</span><div class="bar-track"><div class="bar-fill' +
+      (b.nr === "3000" ? " hl" : "") + '" style="width:' + Math.round(v/max*100) + '%"></div></div><span class="num">CHF ' + fmt(v) + '</span></div>';
+  }).join("");
+  var h = wsHead(t("p8t"), t("p8i"), null) +
+    '<div class="kpi-grid">' +
+    '<div class="kpi"><span>' + esc(t("kpiVol")) + '</span><b>CHF ' + fmt(total) + '</b>' + (S.po ? '<span class="delta">+ CHF 1\'440</span>' : '') + '</div>' +
+    '<div class="kpi"><span>' + esc(t("kpiPO")) + '</span><b>' + pos + '</b>' + (S.po ? '<span class="delta">3 → 4</span>' : '') + '</div>' +
+    '<div class="kpi"><span>' + esc(t("kpiFil")) + '</span><b>CHF ' + fmt(fil) + '</b>' + (S.po ? '<span class="delta">+ CHF 1\'440</span>' : '') + '</div></div>' +
+    '<h3 style="margin:16px 0 4px;font-size:14px;">' + esc(t("perFil")) + '</h3><div class="bars">' + bars + '</div>';
+  if (S.done) h += '<div class="result-box ok"><b>' + esc(t("doneT")) + '</b><br>' + esc(t("doneD")) + '</div>';
+  return h;
+}
+function panelFoto(){
+  var h = wsHead(t("fotoT"), t("fotoD"), "front");
+  if (S.fotoDone) h += '<div class="result-box ok">' + esc(t("fotoDone")) + '</div>';
+  else h += '<div class="btn-row"><button class="btn" data-act="foto">' + esc(t("fotoBtn")) + '</button></div>';
+  h += '<div class="btn-row"><button class="btn secondary" data-act="gotoCurrent">' + esc(t("backJourney")) + '</button></div>';
+  return h;
+}
+function renderWorkspace(){
+  var v = S.view, h = "";
+  if (v === "foto") h = panelFoto();
+  else if (v === 1) h = panel1();
+  else if (v === 2) h = panel2();
+  else if (v === 3) h = panel3();
+  else if (v === 4) h = panel4();
+  else if (v === 5) h = panel5();
+  else if (v === 6) h = panel6();
+  else if (v === 7) h = panel7();
+  else h = panel8();
+  el("workspace").innerHTML = h;
+  var thr = el("thr");
+  if (thr) thr.addEventListener("input", function(){
+    S.threshold = parseInt(thr.value, 10);
+    el("thrVal").textContent = S.threshold + " %";
+    renderWorkspaceSoft();
+  });
+  if (thr) thr.addEventListener("change", function(){
+    log("info", "lgThr", { t: S.threshold, n: needsConfirm().length });
+    renderAll();
+    var nt = el("thr"); if (nt) nt.focus();
+  });
+  var acks = document.querySelectorAll("[data-ack]");
+  for (var i=0;i<acks.length;i++) acks[i].addEventListener("change", function(){
+    var k = this.getAttribute("data-ack");
+    S.ack[k] = this.checked;
+    if (this.checked) log("warn", "lgAck", { c: k === "w220" ? "220" : "224" });
+    renderAll();
+  });
+}
+function renderWorkspaceSoft(){
+  /* slider live update without losing the drag: only refresh the note + continue button state */
+  var nc = needsConfirm().length;
+  var note = document.querySelector(".slider-row span:last-child");
+  if (note) note.textContent = fill(t("thrNote"), { t: S.threshold, n: nc });
+}
+function renderAll(){ renderStatic(); renderRoles(); renderProgress(); renderStatus(); renderTiles(); renderWorkspace(); }
+
+/* ================= ACTIONS ================= */
+function setStep(n){ S.step = n; S.view = n; if (n > S.maxStep) S.maxStep = n; if (n === 8 && S.po) S.done = true; renderAll(); }
+function doScan(f){
+  if (S.scanning || S.scan[f] !== "pend") return;
+  S.scanning = true; S.scan[f] = "run";
+  if (S.step === 1) { S.step = 2; S.maxStep = Math.max(S.maxStep, 2); S.view = 2; }
+  log("info", "lgScanStart", { f: f === "pdf" ? PDF : EXE });
+  renderAll();
+  setTimeout(function(){
+    S.scanning = false;
+    if (f === "pdf"){ S.scan.pdf = "ok"; log("ok", "lgPdfOk"); }
+    else { S.scan.exe = "blocked"; log("err", "lgExeBlock"); }
+    renderAll();
+  }, 800);
+}
+function runChecks(){
+  if (S.checkRunning) return;
+  S.checkRunning = true; S.checkShown = []; S.checkResults = null;
+  log("info", S.v2 ? "lgChecks2" : "lgChecks1");
+  renderAll();
+  var idx = 0;
+  var iv = setInterval(function(){
+    if (idx >= CHECKS.length){ clearInterval(iv); finishChecks(); return; }
+    var c = CHECKS[idx]; S.checkShown.push(c);
+    if (!S.v2 && c === 214){
+      S.checkResults = {}; CHECKS.forEach(function(x){ S.checkResults[x] = x < 214 ? "ok" : "skip"; });
+      S.checkResults[214] = "E";
+      clearInterval(iv); finishChecks(); return;
+    }
+    idx++; renderWorkspace();
+  }, 160);
+}
+function finishChecks(){
+  S.checkRunning = false;
+  if (!S.v2){
+    S.checkRun = 1; S.status = "abgelehnt";
+    log("err", "lg214");
+  } else {
+    S.checkRun = 2; S.status = "pruefung";
+    log("ok", "lgPass");
+  }
+  renderAll();
+}
+function requestV2(){
+  if (S.v2busy || S.v2) return;
+  S.v2busy = true; log("info", "lgV2Req"); renderAll();
+  setTimeout(function(){
+    S.v2busy = false; S.v2 = true; S.mailNew = 1; S.status = "entwurf";
+    log("ok", "lgV2"); renderAll();
+  }, 1100);
+}
+function resetAll(){
+  var lang = S.lang;
+  S = freshState(); S.lang = lang;
+  el("log").innerHTML = "";
+  log("info", "lgStart"); log("info", "lgMail");
+  renderAll();
+}
+
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-lang],[data-role],[data-goto],[data-act]");
+  if (!b) return;
+  if (b.hasAttribute("data-lang")){
+    S.lang = b.getAttribute("data-lang"); renderAll(); return;
+  }
+  if (b.hasAttribute("data-role") && b.classList.contains("role-btn")){
+    var r = b.getAttribute("data-role");
+    if (S.role !== r){ S.role = r; log("info", "lgRole", { r: t(r === "verwaltung" ? "roleV" : r === "front" ? "roleF" : "roleM") }); }
+    renderAll(); return;
+  }
+  if (b.hasAttribute("data-goto")){
+    var g = b.getAttribute("data-goto");
+    if (g === "foto"){ S.view = "foto"; renderAll(); return; }
+    var n = parseInt(g, 10);
+    if (!isNaN(n)){ S.view = n; if (n === 8 && S.po) S.done = true; renderAll(); }
+    return;
+  }
+  var act = b.getAttribute("data-act");
+  if (!act) return;
+  if (act === "switchRole"){ S.role = b.getAttribute("data-role"); log("info", "lgRole", { r: t(S.role === "verwaltung" ? "roleV" : "roleF") }); renderAll(); }
+  else if (act === "gotoCurrent"){ S.view = S.step; renderAll(); }
+  else if (act === "goto"){ setStep(parseInt(b.getAttribute("data-n"), 10)); }
+  else if (act === "scan"){ doScan(b.getAttribute("data-f")); }
+  else if (act === "scanBoth"){ doScan("exe"); setTimeout(function(){ doScan("pdf"); }, 950); }
+  else if (act === "extract"){
+    S.extracting = true; log("info", "lgDoxStart"); renderAll();
+    setTimeout(function(){
+      S.extracting = false; S.extracted = true; S.antraege = 18; S.status = "entwurf";
+      log("ok", "lgDox"); renderAll();
+    }, 1000);
+  }
+  else if (act === "snippet"){
+    var f = b.getAttribute("data-f");
+    S.snippet = S.snippet === f ? null : f; renderAll();
+  }
+  else if (act === "confirm"){
+    var fid = b.getAttribute("data-f");
+    var fld = FIELDS.filter(function(x){ return x.id === fid; })[0];
+    S.confirmed[fid] = true; S.snippet = null;
+    log("warn", "lgConfirm", { f: t(fld.key), v: fld.val });
+    renderAll();
+  }
+  else if (act === "runChecks"){ runChecks(); }
+  else if (act === "reqV2"){ requestV2(); }
+  else if (act === "pruefen"){
+    S.status = "geprueft"; S.inbox = 1;
+    log("ok", "lgPruefen"); setStep(6);
+  }
+  else if (act === "approve"){
+    S.status = "freigegeben"; S.inbox = 0;
+    log("ok", "lgApprove"); setStep(7);
+  }
+  else if (act === "createPO"){
+    S.po = true; S.status = "po";
+    log("ok", "lgPO"); renderAll();
+    setTimeout(function(){ log("ok", "lgAn"); }, 600);
+  }
+  else if (act === "foto"){
+    S.fotoDone = true; log("ok", "lgFoto"); renderAll();
+  }
+});
+el("resetBtn").addEventListener("click", resetAll);
+
+/* ================= INIT ================= */
+log("info", "lgStart");
+log("info", "lgMail");
+renderAll();
+</script>
+</body>
+</html>
